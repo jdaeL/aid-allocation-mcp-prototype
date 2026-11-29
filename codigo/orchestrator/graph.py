@@ -8,6 +8,7 @@ from welfare_common import elegible_normativo
 
 from .llm import LLMClient
 from .nodes import Nodos
+from .pii_audit import AuditoriaPII
 from .state import SolicitudState
 from .tools import ToolClient
 
@@ -25,8 +26,11 @@ def despues_auditor(estado: SolicitudState) -> Literal["asignador", "supervisor"
     return "supervisor"
 
 
-def construir_grafo(cliente: ToolClient, modelo: LLMClient, tol_ingreso: float = 0.10):
-    nodos = Nodos(cliente, modelo, tol_ingreso)
+def construir_grafo(
+    cliente: ToolClient, modelo: LLMClient, tol_ingreso: float = 0.10,
+    auditoria: AuditoriaPII | None = None,
+):
+    nodos = Nodos(cliente, modelo, tol_ingreso, auditoria)
     grafo = StateGraph(SolicitudState)
     grafo.add_node("clasificador", nodos.clasificador)
     grafo.add_node("auditor", nodos.auditor)

@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import json
 import os
 import shutil
 from collections import Counter
@@ -14,11 +15,15 @@ from unittest.mock import patch
 from orchestrator.graph import construir_grafo
 from orchestrator.llm import MockLLM
 from orchestrator.mcp_client import StdioClient
+from orchestrator.pii_audit import AuditoriaPII, auditar
 from orchestrator.state import SolicitudAnonima, SolicitudState
 from orchestrator.tools import DirectClient
 
 
-def ejecutar(data: Path, limite: int, tolerancia: float, cliente_tipo: str = "direct") -> list[dict]:
+def ejecutar(
+    data: Path, limite: int, tolerancia: float, cliente_tipo: str = "direct",
+    auditoria: AuditoriaPII | None = None,
+) -> list[dict]:
     with (data / "ground_truth.csv").open(encoding="utf-8", newline="") as archivo:
         referencia = {fila["exp_id"]: fila["gt_decision"] for fila in csv.DictReader(archivo)}
     with (data / "expedientes_anon.jsonl").open(encoding="utf-8") as archivo:
@@ -36,7 +41,7 @@ def ejecutar(data: Path, limite: int, tolerancia: float, cliente_tipo: str = "di
         entorno = {"WELFARE_DB": str(base), "WELFARE_AUDIT_LOG": str(base.with_name("audit_log.jsonl"))}
         conexion = StdioClient.conectar() if cliente_tipo == "stdio" else nullcontext(DirectClient())
         with patch.dict(os.environ, entorno), conexion as cliente:
-            grafo = construir_grafo(cliente, MockLLM(), tolerancia)
+            grafo = construir_grafo(cliente, MockLLM(), tolerancia, auditoria)
             for solicitud in solicitudes:
                 inicio = perf_counter()
                 final = SolicitudState.model_validate(grafo.invoke(SolicitudState(solicitud=solicitud)))
@@ -59,10 +64,20 @@ def main() -> None:
     parser.add_argument("--limit", type=int, default=0, help="Procesar los primeros N (0 = todos)")
     parser.add_argument("--tol-ingreso", type=float, default=0.10)
     parser.add_argument("--out", type=Path, help="CSV opcional por expediente")
+    parser.add_argument("--pii-dir", type=Path, help="Directorio nuevo para el registro local y pii.json")
     args = parser.parse_args()
     if args.limit < 0 or not 0 <= args.tol_ingreso <= 1:
         parser.error("--limit debe ser no negativo y --tol-ingreso debe estar entre 0 y 1")
-    resultados = ejecutar(args.data, args.limit, args.tol_ingreso, args.client)
+    if args.pii_dir:
+        args.pii_dir.mkdir(parents=True)
+        registro = args.pii_dir / "pii_audit.jsonl"
+        with registro.open("x", encoding="utf-8") as salida:
+            resultados = ejecutar(args.data, args.limit, args.tol_ingreso, args.client, AuditoriaPII(salida))
+        resumen = auditar(registro, args.data / "pii_canaries.json")
+        (args.pii_dir / "pii.json").write_text(json.dumps(resumen) + "\n", encoding="utf-8")
+        print(f"Auditoría de PII: {json.dumps(resumen)}")
+    else:
+        resultados = ejecutar(args.data, args.limit, args.tol_ingreso, args.client)
     aciertos = sum(fila["decision"] == fila["gt_decision"] for fila in resultados)
     discrepancias = sum(fila["discrepancia"] for fila in resultados)
     print(f"Procesados: {len(resultados)}")

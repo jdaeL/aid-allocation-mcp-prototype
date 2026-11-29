@@ -34,6 +34,8 @@ Columnas: `exp_id, t_base_s, base_decision, t_proto_s, proto_decision` (mismo do
 ## `pii.json` — produce I3
 `{"tokens_pii": 0, "tokens_total": 12345}`
 
+I3-1 escanea los valores registrados en `pii_audit.jsonl`, que contiene las entradas estructuradas del modelo simulado y los argumentos de herramientas, con el token de confirmación excluido. La unidad de conteo es el token léxico del auditor. Se normalizan Unicode y mayúsculas y se cuentan las posiciones que coinciden con los canarios del lote, incluidas frases completas. Una posición se cuenta una sola vez aunque coincida con varios canarios. La medición cubre las entradas registradas y los canarios conocidos.
+
 ## `dataset_manifest.json` — produce `generate_dataset.py`
 Parámetros, conteos, hashes SHA-256 de cada archivo y `techo_teorico_sensibilidad_duplicidad_con_claves_hash`. Para C se agrega `"fuente": "C"`, año y filtros *(a implementar en I1-4)*.
 

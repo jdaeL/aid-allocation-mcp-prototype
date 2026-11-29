@@ -7,19 +7,29 @@ from pydantic import ValidationError
 import welfare_common as wc
 
 from .llm import CONSULTAS, ContextoModelo, LLMClient
+from .pii_audit import AuditoriaPII
 from .state import Decision, PropuestaModelo, Rol, SolicitudState
 from .tools import ToolClient
 
 
 class Nodos:
-    def __init__(self, cliente: ToolClient, modelo: LLMClient, tol_ingreso: float = 0.10):
+    def __init__(
+        self, cliente: ToolClient, modelo: LLMClient, tol_ingreso: float = 0.10,
+        auditoria: AuditoriaPII | None = None,
+    ):
         self.cliente = cliente
         self.modelo = modelo
         self.tol_ingreso = tol_ingreso
+        self.auditoria = auditoria
+
+    def _llamar(self, nombre: str, **argumentos) -> dict:
+        if self.auditoria is not None:
+            self.auditoria.registrar("herramienta", nombre, argumentos)
+        return getattr(self.cliente, nombre)(*argumentos.values())
 
     def clasificador(self, estado: SolicitudState) -> dict:
         solicitud = estado.solicitud
-        registro = self.cliente.query_padron(solicitud.hash_id)
+        registro = self._llamar("query_padron", hash_id=solicitud.hash_id)
         if "error" in registro:
             return {"error_operativo": f"query_padron: {registro['error']}"}
 
@@ -36,13 +46,13 @@ class Nodos:
 
     def auditor(self, estado: SolicitudState) -> dict:
         solicitud = estado.solicitud
-        subsidio = self.cliente.check_subsidio(solicitud.hash_id, solicitud.hash_alt)
+        subsidio = self._llamar("check_subsidio", hash_id=solicitud.hash_id, hash_alt=solicitud.hash_alt)
         if "error" in subsidio:
             return {"error_operativo": f"check_subsidio: {subsidio['error']}"}
         return self._proponer(estado, "auditor", subsidio_vigente=subsidio["subsidio_vigente"])
 
     def asignador(self, estado: SolicitudState) -> dict:
-        stock = self.cliente.get_stock(estado.solicitud.zona)
+        stock = self._llamar("get_stock", almacen=estado.solicitud.zona)
         if "error" in stock:
             return {"error_operativo": f"get_stock: {stock['error']}"}
         items = stock["items"]
@@ -75,8 +85,9 @@ class Nodos:
         solicitud = estado.solicitud
         idem = hashlib.sha256(solicitud.exp_id.encode()).hexdigest()[:32]
         token = wc.make_confirm_token(solicitud.exp_id, solicitud.hash_id, estado.item_id, 1)
-        reserva = self.cliente.reserve_stock(
-            estado.item_id, 1, solicitud.exp_id, solicitud.hash_id, idem, token,
+        reserva = self._llamar(
+            "reserve_stock", item_id=estado.item_id, cantidad=1, exp_id=solicitud.exp_id,
+            hash_id=solicitud.hash_id, idempotency_key=idem, confirm_token=token,
         )
         if "error" in reserva:
             return "ERROR", f"reserve_stock: {reserva['error']}"
@@ -90,6 +101,8 @@ class Nodos:
             subsidio_vigente=cambios.get("subsidio_vigente", estado.subsidio_vigente),
             stock_disponible=cambios["item_id"] is not None if "item_id" in cambios else None,
         )
+        if self.auditoria is not None:
+            self.auditoria.registrar("prompt", rol, contexto.model_dump(mode="json"))
         try:
             propuesta = PropuestaModelo.model_validate(self.modelo.proponer(contexto))
         except ValidationError:
