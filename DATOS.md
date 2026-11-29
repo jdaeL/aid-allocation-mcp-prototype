@@ -37,7 +37,21 @@
 - **Ubicación local:** `03_Datos_publicos/enaho/2025/`.
 - **`2025.zip`:** [recurso de datos completos](https://www.datosabiertos.gob.pe/dataset/encuesta-nacional-de-hogares-enaho-2025-instituto-nacional-de-estad%C3%ADstica-e-inform%C3%A1tica-%E2%80%93-2). El índice del ZIP contiene los módulos 01–05, 07–13, 15–18, 22–28, 34, 37, 77–78, 84–85, 1825 y 2081–2082, cada uno en un ZIP interno. Inventario comprobado sin extraer ni leer registros.
 - **`Enaho01-2025-100.csv`:** [recurso de muestra](https://www.datosabiertos.gob.pe/dataset/encuesta-nacional-de-hogares-enaho-2025-instituto-nacional-de-estad%C3%ADstica-e-inform%C3%A1tica-%E2%80%93-1). Presencia comprobada.
-- **Pendiente:** confirmación humana de la revisión y aceptación de los términos aplicables (H1), diccionario oficial 2025 para el mapeo (H2) y cita IEEE (I1-5).
+- **H1:** confirmación humana de los términos de uso recibida en la conversación del proyecto el 29 de noviembre de 2026.
+- **Diccionario:** `20_Diccionario_2025.pdf`, presente junto al ZIP. El módulo 34 incluye la documentación específica `Sumaria_2025.pdf`.
+- **Pendiente:** aprobación humana del mapeo (H2) y cita IEEE (I1-5).
+
+### Propuesta de mapeo ENAHO 2025 (I1-2, pendiente de H2)
+
+| Campo | Fuente y transformación propuesta | Referencia |
+| :--- | :--- | :--- |
+| `ingreso_mensual` | Sumaria, módulo 34: `INGHOG2D / 12`, ingreso neto total anual del hogar. | Sumaria, pp. 19 y 24 |
+| `integrantes` | Sumaria: `MIEPERHO`, total de miembros. El módulo 200 permite identificar miembros con `P204` para el cruce con Salud. | Sumaria, pp. 2 y 21; diccionario, pp. 29–30 |
+| `discapacidad` | Salud, módulo 400: 1 si algún miembro del hogar responde sí en `P401H1`–`P401H6`. Mantener como faltante los hogares cuya información no permite concluir. | Diccionario, pp. 120–122 |
+| `zona` y `peso` | Derivar el departamento de los dos primeros dígitos de `UBIGEO`; usar `FACTOR07` como peso anual. | Diccionario, p. 7; Sumaria, pp. 2 y 24 |
+| `participa_programa` | Propuesta inicial: ayuda alimentaria reportada en los últimos tres meses, con las opciones `P701$01`–`P701$10` del módulo 700 (ZIP 37). Confirmar en H2 si se incorporan programas no alimentarios y si un hogar sin respuesta válida queda como faltante. Las fechas para el padrón del prototipo se sintetizan. | Diccionario, pp. 77–85 |
+
+Cruce propuesto por `CONGLOME`, `VIVIENDA` y `HOGAR`, añadiendo `CODPERSO` para unir los módulos de personas. Conservar ceros a la izquierda. Generar `perfil_id` interno y exportar únicamente los campos de `perfiles_real.csv`, sin las claves originales del cruce.
 
 - CadÚnico: disponibilidad actual de la muestra y licencia: [pendiente].
 

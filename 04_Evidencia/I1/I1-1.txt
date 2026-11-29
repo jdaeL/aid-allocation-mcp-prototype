@@ -1,0 +1,11 @@
+Get-ChildItem -LiteralPath '03_Datos_publicos/enaho/2025' | Select-Object Name,Length (PowerShell; listado local) | 2026-11-29 (America/Lima) | b422cf1e6dbaa90d83745072007f5e8cb8845569 | Codex
+
+Name                       Length
+----                       ------
+2025.zip                371326893
+20_Diccionario_2025.pdf   3083464
+Enaho01-2025-100.csv        84130
+
+H1: confirmación humana recibida en la conversación del proyecto.
+Criterio de I1-1: archivos presentes y procedencia registrada en DATOS.md.
+Resultado: cumple. El ZIP se conserva comprimido; no se leyeron registros.

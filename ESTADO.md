@@ -9,6 +9,7 @@
 | Tarea | Resultado | Evidencia |
 | :--- | :--- | :--- |
 | I0-3: prueba de lectura del traspaso | El resumen de la sesión coincide con este estado | [I0-3.txt](04_Evidencia/I0/I0-3.txt) |
+| I1-1: descarga de ENAHO 2025 (H1) | Archivos presentes y procedencia registrada | [I1-1.txt](04_Evidencia/I1/I1-1.txt) |
 
 ## Resultados previos reportados (2 de noviembre de 2026, Docker en Windows)
 | Qué | Resultado | Evidencia |
