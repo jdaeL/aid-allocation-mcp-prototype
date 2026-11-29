@@ -16,7 +16,7 @@ Carriles: **L1** Datos · **L2** Orquestación · **L3** Servidor, PII e ingesta
 | :--- | :--- | :--- |
 | I1-1 | **[H1]** Una persona descarga la ENAHO a `03_Datos_publicos/enaho/<año>/` y anota año, módulos, URL y fecha | Archivos presentes y registro en `DATOS.md` |
 | I1-2 | **[H2]** Leer el diccionario y completar el mapeo de variables de `DATOS.md` | Mapeo aprobado por una persona |
-| I1-3 | `build_perfiles.py` (a crear): produce `perfiles_real.csv` según el contrato | Sin nulos en columnas obligatorias; resumen estadístico guardado; filtros documentados |
+| I1-3 | `codigo/build_perfiles.py`: produce `perfiles_real.csv` según el contrato | Faltantes conservados en el CSV, marco de muestreo completo en ingreso, integrantes y discapacidad, resumen estadístico guardado y filtros documentados |
 | I1-4 | `generate_dataset.py --perfiles-csv <ruta>` (a crear): usa los perfiles como entrada y conserva la inyección de duplicados, límites e inconsistencias | Genera 1,000 expedientes; manifiesto con `fuente: C`; **`pytest` sigue en 19 passed** |
 | I1-5 | Procedencia y cita IEEE en `DATOS.md` | Sección completa |
 | I1-6 | *(opcional)* Fuente D (CadÚnico): go o no-go el martes 1 dic | Decisión anotada en `DECISIONES.md` |

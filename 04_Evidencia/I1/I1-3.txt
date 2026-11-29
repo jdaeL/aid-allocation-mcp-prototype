@@ -1,0 +1,78 @@
+$repo = (Get-Location).Path; docker run --rm --network none --mount "type=bind,source=$repo/codigo/build_perfiles.py,target=/app/build_perfiles.py,readonly" --mount "type=bind,source=$repo/codigo/welfare_common.py,target=/app/welfare_common.py,readonly" --mount "type=bind,source=$repo/03_Datos_publicos/enaho/2025,target=/data" python:3.11-slim python -B /app/build_perfiles.py --zip /data/2025.zip --out /data | 2026-11-29 (America/Lima) | d8dbe71e781dfada3bab07f24a267f96045fc490 + constructor de este cambio | Codex
+
+Salida completa de Docker (código 0):
+Unable to find image 'python:3.11-slim' locally
+3.11-slim: Pulling from library/python
+7cb68d39cd28: Pulling fs layer
+40748add9f4f: Pulling fs layer
+03bf319e97a9: Pulling fs layer
+ac4f3e55c849: Pulling fs layer
+ac4f3e55c849: Download complete
+7cb68d39cd28: Download complete
+40748add9f4f: Download complete
+03bf319e97a9: Download complete
+Digest: sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+Status: Downloaded newer image for python:3.11-slim
+{
+  "hogares": 33702,
+  "hogares_en_marco": 33652,
+  "excluidos_del_marco": 50,
+  "porcentaje_excluido": 0.1484,
+  "faltantes_por_campo": {
+    "perfil_id": 0,
+    "ingreso_mensual": 0,
+    "integrantes": 0,
+    "discapacidad": 50,
+    "departamento": 0,
+    "participa_ayuda_alimentaria": 2270,
+    "participa_otro_programa": 2280,
+    "peso": 0,
+    "fuente": 0,
+    "anio": 0
+  },
+  "discapacidad": {
+    "dato_valido": 33652,
+    "con_limitacion": 5531,
+    "porcentaje_no_ponderado": 16.4359
+  },
+  "banda_inclusiva": [
+    0.47,
+    0.53
+  ],
+  "distribucion_en_marco": {
+    "no_elegible": 27599,
+    "limite": 2169,
+    "elegible": 3884
+  },
+  "participacion_alimentaria_en_marco": {
+    "si": 11204,
+    "no": 20190,
+    "faltante": 2258
+  }
+}
+
+Verificación posterior de los archivos:
+@'
+import csv, json, math
+from collections import Counter
+from pathlib import Path
+d=Path('03_Datos_publicos/enaho/2025')
+with (d/'perfiles_real.csv').open(encoding='utf-8',newline='') as f:
+    reader=csv.DictReader(f)
+    assert reader.fieldnames == 'perfil_id ingreso_mensual integrantes discapacidad departamento participa_ayuda_alimentaria participa_otro_programa peso fuente anio'.split()
+    rows=list(reader)
+summary=json.loads((d/'resumen_perfiles.json').read_text(encoding='utf-8'))
+assert len(rows)==len({r['perfil_id'] for r in rows})==summary['hogares']==33702
+flags=('discapacidad','participa_ayuda_alimentaria','participa_otro_programa')
+assert all(r['fuente']=='ENAHO' and r['anio']=='2025' and all(r[k] in ('','0','1') for k in flags) for r in rows)
+assert dict((k,sum(not r[k] for r in rows)) for k in reader.fieldnames)==summary['faltantes_por_campo']
+required=('ingreso_mensual','integrantes','discapacidad')
+eligible=[r for r in rows if all(r[k] for k in required)]
+assert len(eligible)==summary['hogares_en_marco']==33652
+assert all(math.isfinite(float(r['ingreso_mensual'])) and int(r['integrantes'])>=1 and float(r['peso'])>0 for r in eligible)
+assert summary['distribucion_en_marco']==dict(no_elegible=27599,limite=2169,elegible=3884)
+assert Counter(r['participa_ayuda_alimentaria'] for r in eligible)=={'1':11204,'0':20190,'':2258}
+print('OK: esquema, IDs internos únicos, códigos, faltantes, marco, pesos y conteo aprobado.')
+'@ | python -B -
+Salida completa (código 0; acentos normalizados):
+OK: esquema, IDs internos únicos, códigos, faltantes, marco, pesos y conteo aprobado.

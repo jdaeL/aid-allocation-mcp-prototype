@@ -11,6 +11,7 @@
 | I0-3: prueba de lectura del traspaso | El resumen de la sesión coincide con este estado | [I0-3.txt](04_Evidencia/I0/I0-3.txt) |
 | I1-1: descarga de ENAHO 2025 (H1) | Archivos presentes y procedencia registrada | [I1-1.txt](04_Evidencia/I1/I1-1.txt) |
 | I1-2: mapeo de ENAHO 2025 (H2) | Aprobado por el responsable; conteo previo ejecutado | [I1-2.txt](04_Evidencia/I1/I1-2.txt) |
+| I1-3: construcción de perfiles ENAHO 2025 | CSV y resumen generados; contrato y conteo previo comprobados | [I1-3.txt](04_Evidencia/I1/I1-3.txt) |
 
 ## Resultados previos reportados (2 de noviembre de 2026, Docker en Windows)
 | Qué | Resultado | Evidencia |

@@ -56,7 +56,9 @@ Cruzar por `CONGLOME`, `VIVIENDA` y `HOGAR`, añadiendo `CODPERSO` para unir los
 
 Conservar faltantes en `perfiles_real.csv`, sin imputación. Excluir del marco de muestreo los hogares con faltantes en ingreso, integrantes o discapacidad e informar cantidad y porcentaje sobre el total de hogares. Muestrear con `FACTOR07`, sin reemplazo y con semilla 42. En los expedientes del prototipo, asignar `Sector_*` al azar con semilla 42 y declarar que esa asignación es sintética.
 
-El diagnóstico previo a I1-3 aplica el baremo sintético del prototipo a los hogares con datos completos. La banda de límite incluye ambos extremos de ±0.03 respecto del umbral; fuera de la banda, las categorías son no elegible por debajo y elegible por encima. La aprobación del conteo queda pendiente antes de construir perfiles. Véase [la evidencia](04_Evidencia/I1/I1-2.txt).
+El diagnóstico previo a I1-3 aplica el baremo sintético del prototipo a los hogares con datos completos. La banda de límite incluye ambos extremos de ±0.03 respecto del umbral; fuera de la banda, las categorías son no elegible por debajo y elegible por encima. El responsable confirmó el conteo antes de construir perfiles. Véase [la evidencia del diagnóstico](04_Evidencia/I1/I1-2.txt).
+
+I1-3 genera `perfiles_real.csv` y `resumen_perfiles.json` en `03_Datos_publicos/enaho/2025/`. Para ambas columnas de participación, la opción explícita «No recibió» se registra como 0. En el resto de hogares, una selección afirmativa se registra como 1, todas las opciones de beneficio en 0 como 0, y los casos indeterminados se conservan vacíos. El resumen registra los faltantes por campo, las exclusiones del marco, la prevalencia de discapacidad y el conteo por banda. Véase [la ejecución verificada](04_Evidencia/I1/I1-3.txt).
 
 - CadÚnico: disponibilidad actual de la muestra y licencia: [pendiente].
 
