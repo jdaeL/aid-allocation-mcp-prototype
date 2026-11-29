@@ -46,6 +46,6 @@ Modelo real (opcional) · auditoría de PII · línea base · `run_batch.py` · 
 | Puerta | Fin de | Condición | Estado |
 | :--- | :--- | :--- | :--- |
 | G0 | Lun 30 nov | 5/5 verificaron el ambiente; ENAHO descargada; prueba de lectura del traspaso OK | Pendiente de reportes de ambiente; descarga y prueba de lectura verificadas |
-| G1 | Mié 2 dic | Perfiles C y cliente MCP listos; F1 cerrada | Perfiles C y cliente MCP verificados; pendiente registrar el cierre de F1 |
+| G1 | Mié 2 dic | Perfiles C y cliente MCP listos; F1 cerrada | Perfiles C y cliente MCP verificados; [especificación F1](02_Plan/especificacion_F1_gesiti.md) registrada y pendiente de revisión cruzada |
 | G2 | Vie 4 dic | Código congelado; PII corrida; resultados preliminares de S y C | Pendiente |
 | G3 | Dom 6 dic | Informe v5 completo | Pendiente |
