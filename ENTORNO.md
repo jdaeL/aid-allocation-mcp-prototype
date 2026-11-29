@@ -1,7 +1,7 @@
 # ENTORNO — Docker, comandos y tropiezos conocidos
 
 ## Stack
-Python 3.11 (imagen `python:3.11-slim`), Docker Compose, `pytest` 9.2.0, SDK de MCP rama 2.x *(registrar versión exacta con `docker compose run --rm app pip freeze`)*, Faker, NumPy, pandas, SciPy, statsmodels y Pydantic 2.14.2 (I2-2). LangGraph queda pendiente para I2-3.
+Python 3.11 (imagen `python:3.11-slim`), Docker Compose, `pytest` 9.2.0, SDK de MCP rama 2.x *(registrar versión exacta con `docker compose run --rm app pip freeze`)*, Faker, NumPy, pandas, SciPy, statsmodels, Pydantic 2.14.2 (I2-2) y LangGraph 1.2.24 (I2-3).
 
 ## Variables de entorno (solo nombres; los valores están en `.env`, que no se lee ni se sube)
 `WELFARE_HMAC_KEY` · `WELFARE_SUPERVISOR_KEY` · `WELFARE_AUDIT_KEY` · en Docker: `WELFARE_DB=/data/welfare.db`, `WELFARE_AUDIT_LOG=/data/audit_log.jsonl`

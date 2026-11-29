@@ -16,6 +16,7 @@
 | I1-5: procedencia y citas IEEE de ENAHO 2025 | Sección completa en DATOS.md | [I1-5.txt](04_Evidencia/I1/I1-5.txt) |
 | I2-1: interfaz de herramientas y cliente directo | 984/1000 coincidencias sobre S; formato de error comprobado en las cuatro herramientas | [I2-1.txt](04_Evidencia/I2/I2-1.txt) |
 | I2-2: esquema del orquestador y modelo simulado | Importaciones verificadas y 16 pruebas unitarias aprobadas | [I2-2.txt](04_Evidencia/I2/I2-2.txt) |
+| I2-3: grafo LangGraph, Supervisor y guardarraíl | 984/1000 coincidencias en S, 0 discrepancias modelo/guardarraíl y 35 pruebas aprobadas | [I2-3.txt](04_Evidencia/I2/I2-3.txt) |
 
 ## Resultados previos reportados (2 de noviembre de 2026, Docker en Windows)
 | Qué | Resultado | Evidencia |
@@ -33,7 +34,7 @@
 | I0-1: paquete de traspaso (estos archivos) | L5 | Generado; falta alinear el índice con la carpeta actual |
 
 ## Pendiente (no existe todavía)
-Cliente MCP por stdio · grafo y guardarraíl · modelo real (opcional) · auditoría de PII · línea base · `run_batch.py` · análisis descriptivo · informe v5 · diapositivas.
+Cliente MCP por stdio · prueba del guardarraíl con un modelo que discrepa a propósito (I2-4) · modelo real (opcional) · auditoría de PII · línea base · `run_batch.py` · análisis descriptivo · informe v5 · diapositivas.
 
 ## Hallazgos por confirmar
 - El único duplicado «ambos con error» que se detectó (EXP-0563) tenía el `hash_alt` coincidente: hipótesis, la función `typo_apellido` a veces sustituye una letra por la misma. Si se confirma, el techo real de detección es algo mayor que 0.83.

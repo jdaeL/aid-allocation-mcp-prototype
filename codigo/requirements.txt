@@ -6,3 +6,4 @@ scipy>=1.7
 statsmodels
 pytest
 pydantic==2.14.2
+langgraph==1.2.24

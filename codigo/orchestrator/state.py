@@ -45,6 +45,8 @@ class SolicitudState(Esquema):
     inconsistencia: bool | None = None
     subsidio_vigente: bool | None = None
     propuestas: dict[Rol, PropuestaModelo] = Field(default_factory=dict)
+    item_id: Annotated[int, Field(ge=1)] | None = None
+    error_operativo: str | None = None
     decision_final: Decision | None = None
     discrepancia: bool = False
     motivo: str | None = None
