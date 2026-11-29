@@ -1,0 +1,12 @@
+Lectura de AGENTS.md, 00_INDICE.md, ESTADO.md y BACKLOG_POR_FASE.md; inventario de la carpeta y contraste con ESTADO.md (inspección en sesión, sin ejecutar el prototipo) | 2026-11-29 (America/Lima) | b9a3c5c08e447b1435d395520583d06363e2d6e8 | Codex; confirmación en conversación con el responsable del proyecto
+
+Criterio de salida: el resumen de una sesión nueva coincide con ESTADO.md.
+
+Salida de la inspección:
+- Fase vigente: I0 (terreno). Puerta G0 pendiente.
+- ESTADO.md registra una ejecución anterior en Docker sobre Windows con 19 pruebas MCP aprobadas, la generación de la fuente S y 984/1000 coincidencias de la ruta determinista. La salida de terminal de esa ejecución está pendiente de archivo.
+- Inspección posterior del artefacto codigo/smoke_results.csv: 1000 filas válidas, 984 coincidencias y 16 divergencias del tipo ambos_typo (RECHAZADO_DUPLICADO → APROBADO). Se leyó el CSV existente, sin ejecutar el prototipo.
+- El inventario mostró diferencias con 00_INDICE.md. El responsable confirmó que el informe 2_NOV es el vigente, que 08_Insumos_docente contiene la plantilla oficial, que 06_Docente_Entidades queda vacía por ahora y que la descarga de ENAHO sigue pendiente.
+- La siguiente tarea de traspaso es I0-1 (alinear los archivos y referencias con el índice). I0-2 requiere los reportes de ambiente de los cinco integrantes. La descarga de ENAHO requiere H1.
+
+Resultado: cumple el criterio de I0-3. Esta evidencia documenta la prueba de lectura; los reportes de I0-2 y la descarga de ENAHO siguen pendientes.

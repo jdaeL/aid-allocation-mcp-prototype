@@ -1,10 +1,16 @@
 # ESTADO — Proyecto GESITI
 
-**Última actualización:** [fecha y quién] · **Fase actual:** I0 (terreno) · **Entrega:** lunes 7 de diciembre de 2026
+**Última actualización:** 29 de noviembre de 2026, Codex (I0-3) · **Fase actual:** I0 (terreno) · **Entrega:** lunes 7 de diciembre de 2026
 
 > Regla: una tarea solo pasa a «Verificado» con evidencia en `04_Evidencia/`.
 
-## Verificado (con salida real, 2 de noviembre de 2026, Docker en Windows)
+## Verificado
+
+| Tarea | Resultado | Evidencia |
+| :--- | :--- | :--- |
+| I0-3: prueba de lectura del traspaso | El resumen de la sesión coincide con este estado | [I0-3.txt](04_Evidencia/I0/I0-3.txt) |
+
+## Resultados previos reportados (2 de noviembre de 2026, Docker en Windows)
 | Qué | Resultado | Evidencia |
 | :--- | :--- | :--- |
 | Pruebas del servidor MCP (`test_mcp_zones.py`) | **19 passed** | Salida de la terminal del equipo (pendiente de archivar en `04_Evidencia/I0/`) |
@@ -17,7 +23,7 @@
 | Tarea | Carril | Nota |
 | :--- | :--- | :--- |
 | I0: verificación del ambiente de los 5 integrantes | Todos | Pendiente (puerta G0) |
-| I0: paquete de traspaso (estos archivos) | L5 | Generado; falta prueba de lectura |
+| I0-1: paquete de traspaso (estos archivos) | L5 | Generado; falta alinear el índice con la carpeta actual |
 
 ## Pendiente (no existe todavía)
 Cliente MCP por stdio · interfaz de herramientas · grafo y guardarraíl · modelo real (opcional) · auditoría de PII · línea base · `run_batch.py` · dataset C (ENAHO) · análisis descriptivo · informe v5 · diapositivas.
@@ -29,7 +35,7 @@ Cliente MCP por stdio · interfaz de herramientas · grafo y guardarraíl · mod
 ## Puertas de control
 | Puerta | Fin de | Condición | Estado |
 | :--- | :--- | :--- | :--- |
-| G0 | Lun 30 nov | 5/5 verificaron el ambiente; ENAHO descargada; prueba de lectura del traspaso OK | Pendiente |
+| G0 | Lun 30 nov | 5/5 verificaron el ambiente; ENAHO descargada; prueba de lectura del traspaso OK | Pendiente; prueba de lectura verificada |
 | G1 | Mié 2 dic | Perfiles C y cliente MCP listos; F1 cerrada | Pendiente |
 | G2 | Vie 4 dic | Código congelado; PII corrida; resultados preliminares de S y C | Pendiente |
 | G3 | Dom 6 dic | Informe v5 completo | Pendiente |
