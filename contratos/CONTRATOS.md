@@ -1,0 +1,41 @@
+# CONTRATOS DE DATOS ENTRE FASES
+
+Si un archivo cambia de formato, se avisa antes y se actualiza este documento.
+
+## `perfiles_real.csv` — produce I1, consume `generate_dataset.py --perfiles-csv`
+| Columna | Tipo | Descripción |
+| :--- | :--- | :--- |
+| `perfil_id` | texto | Identificador interno del hogar (no es identidad) |
+| `ingreso_mensual` | número | Ingreso mensual del hogar en soles |
+| `integrantes` | entero ≥ 1 | Miembros del hogar |
+| `discapacidad` | 0 o 1 | Algún miembro con limitación permanente |
+| `zona` | texto | Departamento o región |
+| `participa_programa` | 0 o 1 | Hogar participa en algún programa social |
+| `peso` | número | Factor de expansión (para muestrear) |
+| `fuente` | texto | `ENAHO` |
+| `anio` | entero | Año de la encuesta |
+
+Ejemplo: `H0001,1480.50,4,0,Arequipa,1,152.3,ENAHO,2024`
+
+## `expedientes_anon.jsonl` — produce I1 (existe para S); consumen I2 y I3
+Una línea por expediente:
+`{"exp_id":"EXP-0001","hash_id":"<32 hex>","hash_alt":"<32 hex>","ingreso_mensual_declarado":1480.5,"integrantes":4,"discapacidad":0,"zona":"Sector_Sur"}`
+
+## `ground_truth.csv` — produce I1; consumen I3 e I4
+Columnas: `exp_id, tipo_caso, es_trampa_subsidio_cerrado, tipo_duplicado, gt_duplicado, gt_inconsistente, gt_score, gt_nivel, gt_elegible, gt_decision`.
+`gt_decision` ∈ `APROBADO | RECHAZADO_NO_ELEGIBLE | RECHAZADO_DUPLICADO | OBSERVADO_INCONSISTENTE`.
+
+## `results_<fuente>.csv` — produce I3/I4; consumen I4 e I5
+Columnas: `exp_id, t_base_s, base_decision, t_proto_s, proto_decision` (mismo dominio de decisiones). `t_base_s` es tiempo de **máquina**, no humano. Una fila por expediente.
+
+## `pii.json` — produce I3
+`{"tokens_pii": 0, "tokens_total": 12345}`
+
+## `dataset_manifest.json` — produce `generate_dataset.py`
+Parámetros, conteos, hashes SHA-256 de cada archivo y `techo_teorico_sensibilidad_duplicidad_con_claves_hash`. Para C se agrega `"fuente": "C"`, año y filtros *(a implementar en I1-4)*.
+
+## `04_Evidencia/<fase>/<tarea>.txt`
+Primera línea: `comando | fecha | commit | quién`. Luego la salida completa.
+
+## Interfaz de herramientas (I2-1)
+`ToolClient`: `query_padron(hash_id)`, `check_subsidio(hash_id, hash_alt=None, ventana_meses=6)`, `get_stock(almacen)`, `reserve_stock(item_id, cantidad, exp_id, hash_id, idempotency_key, confirm_token)`. Devuelven el mismo diccionario que el servidor (incluido `{"error": ..., "detalle": ...}`). Implementaciones: `DirectClient` (funciones `core_*`) y `StdioClient` (protocolo MCP).

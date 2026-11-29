@@ -1,0 +1,35 @@
+# ESTADO — Proyecto GESITI
+
+**Última actualización:** [fecha y quién] · **Fase actual:** I0 (terreno) · **Entrega:** lunes 7 de diciembre de 2026
+
+> Regla: una tarea solo pasa a «Verificado» con evidencia en `04_Evidencia/`.
+
+## Verificado (con salida real, 2 de noviembre de 2026, Docker en Windows)
+| Qué | Resultado | Evidencia |
+| :--- | :--- | :--- |
+| Pruebas del servidor MCP (`test_mcp_zones.py`) | **19 passed** | Salida de la terminal del equipo (pendiente de archivar en `04_Evidencia/I0/`) |
+| Dataset S: `--n 1000 --n-dup 100 --seed 42 --dup-mix 0.4 0.3 0.1 0.2` | 447 aprobados, 403 no elegibles, 100 duplicados, 50 inconsistentes; tipos de duplicado 40/33/10/17; techo teórico de sensibilidad 0.83 | Idem |
+| `run_smoke.py --data /data` (ruta determinista, sin LLM) | **984 de 1,000** coinciden con el ground truth; los 16 errores son duplicados con DNI y apellido erróneos | Idem |
+
+**Lectura correcta del 984/1000:** confirma la integración del flujo. **No** es un resultado del artículo (sin modelo, referencia circular, tolerancia de inconsistencia del 10 % es una propuesta).
+
+## En curso
+| Tarea | Carril | Nota |
+| :--- | :--- | :--- |
+| I0: verificación del ambiente de los 5 integrantes | Todos | Pendiente (puerta G0) |
+| I0: paquete de traspaso (estos archivos) | L5 | Generado; falta prueba de lectura |
+
+## Pendiente (no existe todavía)
+Cliente MCP por stdio · interfaz de herramientas · grafo y guardarraíl · modelo real (opcional) · auditoría de PII · línea base · `run_batch.py` · dataset C (ENAHO) · análisis descriptivo · informe v5 · diapositivas.
+
+## Hallazgos por confirmar
+- El único duplicado «ambos con error» que se detectó (EXP-0563) tenía el `hash_alt` coincidente: hipótesis, la función `typo_apellido` a veces sustituye una letra por la misma. Si se confirma, el techo real de detección es algo mayor que 0.83.
+- Versión exacta del SDK de MCP en Docker: registrar con `pip freeze` (la rama es 2.x).
+
+## Puertas de control
+| Puerta | Fin de | Condición | Estado |
+| :--- | :--- | :--- | :--- |
+| G0 | Lun 30 nov | 5/5 verificaron el ambiente; ENAHO descargada; prueba de lectura del traspaso OK | Pendiente |
+| G1 | Mié 2 dic | Perfiles C y cliente MCP listos; F1 cerrada | Pendiente |
+| G2 | Vie 4 dic | Código congelado; PII corrida; resultados preliminares de S y C | Pendiente |
+| G3 | Dom 6 dic | Informe v5 completo | Pendiente |
