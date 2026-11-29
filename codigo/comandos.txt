@@ -1,0 +1,36 @@
+docker compose build
+mkdir -p data
+
+# 1) Dataset (mismas claves, semilla y parámetros para todos)
+docker compose run --rm app python generate_dataset.py \
+    --n 1000 --n-dup 100 --seed 42 --out /data --dup-mix 0.4 0.3 0.1 0.2
+
+# 2) Pruebas del servidor
+docker compose run --rm app pytest -q test_mcp_zones.py
+
+# 3) Servidor MCP por stdio (comprobación manual)
+docker compose run --rm app python mcp_server.py
+
+# 4) Esqueleto de la respuesta anterior (cuando lo tengan)
+docker compose run --rm app python run_smoke.py
+
+# 5) LLM local opcional
+docker compose --profile llm up -d ollama
+docker compose exec ollama ollama pull <modelo>   # elegir en F0
+
+Para volver a un estado limpio entre corridas (la base pierde stock con cada reserva), basta repetir el paso 1: el generador borra y recrea welfare.db.
+
+
+
+_______________________________________________________________________________
+
+
+Sin Docker (alternativa)
+
+python3.11 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+export WELFARE_HMAC_KEY=clave-dev-1 WELFARE_SUPERVISOR_KEY=clave-dev-2 WELFARE_AUDIT_KEY=clave-dev-3
+export WELFARE_DB=data/welfare.db WELFARE_AUDIT_LOG=data/audit_log.jsonl
+python generate_dataset.py --n 1000 --n-dup 100 --seed 42 --out data --dup-mix 0.4 0.3 0.1 0.2
+pytest -q test_mcp_zones.py

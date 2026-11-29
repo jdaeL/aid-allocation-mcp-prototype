@@ -1,0 +1,26 @@
+# Environments
+.env
+
+# Python Cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Testing
+.pytest_cache/
+
+# Data
+# Assuming the data folder holds generated datasets you don't want to track
+data/
+
+# Accidental/Misc Directories
+-p/
+
+# OS / Editor (Optional but recommended)
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+smoke_results.csv

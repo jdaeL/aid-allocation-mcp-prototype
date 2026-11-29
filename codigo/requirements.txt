@@ -1,0 +1,7 @@
+mcp>=1.2          # probado con 2.2.0 (MCPServer); el servidor cae a FastMCP si el SDK es 1.x
+faker
+numpy
+pandas
+scipy>=1.7
+statsmodels
+pytest

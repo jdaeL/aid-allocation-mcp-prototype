@@ -1,0 +1,23 @@
+services:
+  app:
+    build: .
+    env_file: .env
+    environment:
+      WELFARE_DB: /data/welfare.db
+      WELFARE_AUDIT_LOG: /data/audit_log.jsonl
+    volumes:
+      - ./:/app
+      - ./data:/data
+
+  ollama:                # opcional solo para probar un LLM local
+    image: ollama/ollama
+    profiles: ["llm"]
+    ports: ["11434:11434"]
+    volumes:
+      - ollama:/root/.ollama
+    # GPU NVIDIA: requiere NVIDIA Container Toolkit y un bloque
+    # "deploy.resources.reservations.devices"; ver la documentación
+    # oficial de Compose y de Ollama (verificar).
+
+volumes:
+  ollama:
