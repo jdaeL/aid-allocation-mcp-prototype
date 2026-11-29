@@ -7,3 +7,4 @@ statsmodels
 pytest
 pydantic==2.14.2
 langgraph==1.2.24
+anyio==4.16.0

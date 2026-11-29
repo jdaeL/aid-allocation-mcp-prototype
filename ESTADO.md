@@ -1,6 +1,6 @@
 # ESTADO — Proyecto GESITI
 
-**Última actualización:** 29 de noviembre de 2026, Codex (I0-3) · **Fase actual:** I0 (terreno) · **Entrega:** lunes 7 de diciembre de 2026
+**Última actualización:** 29 de noviembre de 2026, Codex (I2-5) · **Fase técnica actual:** I2 (núcleo) · **Entrega:** lunes 7 de diciembre de 2026
 
 > Regla: una tarea solo pasa a «Verificado» con evidencia en `04_Evidencia/`.
 
@@ -18,6 +18,7 @@
 | I2-2: esquema del orquestador y modelo simulado | Importaciones verificadas y 16 pruebas unitarias aprobadas | [I2-2.txt](04_Evidencia/I2/I2-2.txt) |
 | I2-3: grafo LangGraph, Supervisor y guardarraíl | 984/1000 coincidencias en S, 0 discrepancias modelo/guardarraíl y 35 pruebas aprobadas | [I2-3.txt](04_Evidencia/I2/I2-3.txt) |
 | I2-4: prueba del guardarraíl con desacuerdo deliberado | 4/4 discrepancias registradas; se preservaron las decisiones y la autorización deterministas | [I2-4.txt](04_Evidencia/I2/I2-4.txt) |
+| I2-5: cliente MCP por stdio | 984/1000 en S, 0 discrepancias y paridad por expediente con el cliente directo | [I2-5.txt](04_Evidencia/I2/I2-5.txt) |
 
 ## Resultados previos reportados (2 de noviembre de 2026, Docker en Windows)
 | Qué | Resultado | Evidencia |
@@ -35,7 +36,7 @@
 | I0-1: paquete de traspaso (estos archivos) | L5 | Generado; falta alinear el índice con la carpeta actual |
 
 ## Pendiente (no existe todavía)
-Cliente MCP por stdio · modelo real (opcional) · auditoría de PII · línea base · `run_batch.py` · análisis descriptivo · informe v5 · diapositivas.
+Modelo real (opcional) · auditoría de PII · línea base · `run_batch.py` · análisis descriptivo · informe v5 · diapositivas.
 
 ## Hallazgos por confirmar
 - El único duplicado «ambos con error» que se detectó (EXP-0563) tenía el `hash_alt` coincidente: hipótesis, la función `typo_apellido` a veces sustituye una letra por la misma. Si se confirma, el techo real de detección es algo mayor que 0.83.
@@ -44,7 +45,7 @@ Cliente MCP por stdio · modelo real (opcional) · auditoría de PII · línea b
 ## Puertas de control
 | Puerta | Fin de | Condición | Estado |
 | :--- | :--- | :--- | :--- |
-| G0 | Lun 30 nov | 5/5 verificaron el ambiente; ENAHO descargada; prueba de lectura del traspaso OK | Pendiente; prueba de lectura verificada |
-| G1 | Mié 2 dic | Perfiles C y cliente MCP listos; F1 cerrada | Pendiente |
+| G0 | Lun 30 nov | 5/5 verificaron el ambiente; ENAHO descargada; prueba de lectura del traspaso OK | Pendiente de reportes de ambiente; descarga y prueba de lectura verificadas |
+| G1 | Mié 2 dic | Perfiles C y cliente MCP listos; F1 cerrada | Perfiles C y cliente MCP verificados; pendiente registrar el cierre de F1 |
 | G2 | Vie 4 dic | Código congelado; PII corrida; resultados preliminares de S y C | Pendiente |
 | G3 | Dom 6 dic | Informe v5 completo | Pendiente |

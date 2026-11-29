@@ -5,6 +5,7 @@ import csv
 import os
 import shutil
 from collections import Counter
+from contextlib import nullcontext
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
@@ -12,11 +13,12 @@ from unittest.mock import patch
 
 from orchestrator.graph import construir_grafo
 from orchestrator.llm import MockLLM
+from orchestrator.mcp_client import StdioClient
 from orchestrator.state import SolicitudAnonima, SolicitudState
 from orchestrator.tools import DirectClient
 
 
-def ejecutar(data: Path, limite: int, tolerancia: float) -> list[dict]:
+def ejecutar(data: Path, limite: int, tolerancia: float, cliente_tipo: str = "direct") -> list[dict]:
     with (data / "ground_truth.csv").open(encoding="utf-8", newline="") as archivo:
         referencia = {fila["exp_id"]: fila["gt_decision"] for fila in csv.DictReader(archivo)}
     with (data / "expedientes_anon.jsonl").open(encoding="utf-8") as archivo:
@@ -32,8 +34,9 @@ def ejecutar(data: Path, limite: int, tolerancia: float) -> list[dict]:
         base = Path(directorio) / "welfare.db"
         shutil.copyfile(data / base.name, base)
         entorno = {"WELFARE_DB": str(base), "WELFARE_AUDIT_LOG": str(base.with_name("audit_log.jsonl"))}
-        with patch.dict(os.environ, entorno):
-            grafo = construir_grafo(DirectClient(), MockLLM(), tolerancia)
+        conexion = StdioClient.conectar() if cliente_tipo == "stdio" else nullcontext(DirectClient())
+        with patch.dict(os.environ, entorno), conexion as cliente:
+            grafo = construir_grafo(cliente, MockLLM(), tolerancia)
             for solicitud in solicitudes:
                 inicio = perf_counter()
                 final = SolicitudState.model_validate(grafo.invoke(SolicitudState(solicitud=solicitud)))
@@ -51,6 +54,7 @@ def ejecutar(data: Path, limite: int, tolerancia: float) -> list[dict]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--llm", choices=["mock"], default="mock")
+    parser.add_argument("--client", choices=["direct", "stdio"], default="direct")
     parser.add_argument("--data", type=Path, default=Path("data"))
     parser.add_argument("--limit", type=int, default=0, help="Procesar los primeros N (0 = todos)")
     parser.add_argument("--tol-ingreso", type=float, default=0.10)
@@ -58,7 +62,7 @@ def main() -> None:
     args = parser.parse_args()
     if args.limit < 0 or not 0 <= args.tol_ingreso <= 1:
         parser.error("--limit debe ser no negativo y --tol-ingreso debe estar entre 0 y 1")
-    resultados = ejecutar(args.data, args.limit, args.tol_ingreso)
+    resultados = ejecutar(args.data, args.limit, args.tol_ingreso, args.client)
     aciertos = sum(fila["decision"] == fila["gt_decision"] for fila in resultados)
     discrepancias = sum(fila["discrepancia"] for fila in resultados)
     print(f"Procesados: {len(resultados)}")
