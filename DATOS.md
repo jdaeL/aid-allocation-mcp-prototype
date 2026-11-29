@@ -28,8 +28,17 @@
 | `hash_id`, `hash_alt` | No existen identificadores | Identidad sintética (DNI, apellido, nacimiento) |
 | Duplicados, inconsistencias, decisión | No existen | Se inyectan igual que en S |
 
-## 4. Términos de uso y citas *(pendientes de verificar por una persona)*
-- ENAHO (INEI): términos de uso del portal de microdatos y cita IEEE: [pendiente].
+## 4. Procedencia, términos de uso y citas
+
+### ENAHO 2025 — Registro de descarga (I1-1)
+
+- **Fuente:** INEI, ENAHO 2025, [ficha oficial de la Plataforma Nacional de Datos Abiertos](https://www.datosabiertos.gob.pe/dataset/encuesta-nacional-de-hogares-enaho-2025-instituto-nacional-de-estad%C3%ADstica-e-inform%C3%A1tica-%E2%80%93).
+- **Fecha:** descarga reportada e inspeccionada el 29 de noviembre de 2026 (America/Lima).
+- **Ubicación local:** `03_Datos_publicos/enaho/2025/`.
+- **`2025.zip`:** [recurso de datos completos](https://www.datosabiertos.gob.pe/dataset/encuesta-nacional-de-hogares-enaho-2025-instituto-nacional-de-estad%C3%ADstica-e-inform%C3%A1tica-%E2%80%93-2). El índice del ZIP contiene los módulos 01–05, 07–13, 15–18, 22–28, 34, 37, 77–78, 84–85, 1825 y 2081–2082, cada uno en un ZIP interno. Inventario comprobado sin extraer ni leer registros.
+- **`Enaho01-2025-100.csv`:** [recurso de muestra](https://www.datosabiertos.gob.pe/dataset/encuesta-nacional-de-hogares-enaho-2025-instituto-nacional-de-estad%C3%ADstica-e-inform%C3%A1tica-%E2%80%93-1). Presencia comprobada.
+- **Pendiente:** confirmación humana de la revisión y aceptación de los términos aplicables (H1), diccionario oficial 2025 para el mapeo (H2) y cita IEEE (I1-5).
+
 - CadÚnico: disponibilidad actual de la muestra y licencia: [pendiente].
 
 ## 5. Política
