@@ -14,7 +14,7 @@
 | Fuente | n | Origen | Real | Sintético | Métricas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | S | 1,000 | `generate_dataset.py` | Nada | Todo | C1 a C4, V1 a V9 |
-| C | [definir en I1] | ENAHO [año] | Perfil del hogar | Identidad e inyecciones | C1 a C4 con salvedades |
+| C | 1.000 expedientes ([I1-4](04_Evidencia/I1/I1-4.txt)) | ENAHO 2025 | Perfil del hogar | Identidad e inyecciones | C1 a C4 con salvedades |
 | D | [si procede] | CadÚnico [año] | Registro administrativo | Identidad e inyecciones | C1 a C4 con salvedades |
 
 ## 3. Mapeo al esquema del prototipo
@@ -39,7 +39,16 @@
 - **`Enaho01-2025-100.csv`:** [recurso de muestra](https://www.datosabiertos.gob.pe/dataset/encuesta-nacional-de-hogares-enaho-2025-instituto-nacional-de-estad%C3%ADstica-e-inform%C3%A1tica-%E2%80%93-1). Presencia comprobada.
 - **H1:** confirmación humana de los términos de uso recibida en la conversación del proyecto el 29 de noviembre de 2026.
 - **Diccionario:** `20_Diccionario_2025.pdf`, presente junto al ZIP. El módulo 34 incluye la documentación específica `Sumaria_2025.pdf`.
-- **Pendiente:** cita IEEE (I1-5).
+- **Publicación y licencia:** la ficha oficial indica lanzamiento el 30 de junio de 2026 y declara la Open Data Commons Open Database License (ODbL). El año de la encuesta es 2025. [Ficha oficial](https://www.datosabiertos.gob.pe/dataset/encuesta-nacional-de-hogares-enaho-2025-instituto-nacional-de-estad%C3%ADstica-e-inform%C3%A1tica-%E2%80%93).
+- **Recursos utilizados en C:** del ZIP completo se usaron Sumaria (ZIP 34), Miembros del hogar (ZIP 02, cuestionario 200), Salud (ZIP 04, cuestionario 400) y Programas Sociales (ZIP 37, archivo del cuestionario 700). El CSV de muestra se conserva como recurso de inspección.
+
+### Referencias IEEE (I1-5)
+
+Los números son locales a esta sección y se ajustarán al orden de citación del artículo.
+
+[1] Instituto Nacional de Estadística e Informática, “Encuesta Nacional de Hogares (ENAHO) 2025,” Plataforma Nacional de Datos Abiertos, 30 jun. 2026. [Conjunto de datos en línea]. Consultado el 29 nov. 2026. [Disponible en la ficha oficial](https://www.datosabiertos.gob.pe/dataset/encuesta-nacional-de-hogares-enaho-2025-instituto-nacional-de-estad%C3%ADstica-e-inform%C3%A1tica-%E2%80%93).
+
+[2] Instituto Nacional de Estadística e Informática, “Encuesta Nacional de Hogares 2025: Diccionario de datos,” Lima, Perú, may. 2026. [PDF en línea]. Consultado el 29 nov. 2026. [Disponible en la ficha del diccionario](https://www.datosabiertos.gob.pe/dataset/encuesta-nacional-de-hogares-enaho-2025-instituto-nacional-de-estad%C3%ADstica-e-inform%C3%A1tica-%E2%80%93-0).
 
 ### Mapeo ENAHO 2025 (I1-2, aprobado en H2)
 

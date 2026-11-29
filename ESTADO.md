@@ -13,6 +13,7 @@
 | I1-2: mapeo de ENAHO 2025 (H2) | Aprobado por el responsable; conteo previo ejecutado | [I1-2.txt](04_Evidencia/I1/I1-2.txt) |
 | I1-3: construcción de perfiles ENAHO 2025 | CSV y resumen generados; contrato y conteo previo comprobados | [I1-3.txt](04_Evidencia/I1/I1-3.txt) |
 | I1-4: generación de la fuente C | 1.000 expedientes y manifiesto C; 19 pruebas MCP aprobadas; conteos de S reproducidos | [I1-4.txt](04_Evidencia/I1/I1-4.txt) |
+| I1-5: procedencia y citas IEEE de ENAHO 2025 | Sección completa en DATOS.md | [I1-5.txt](04_Evidencia/I1/I1-5.txt) |
 
 ## Resultados previos reportados (2 de noviembre de 2026, Docker en Windows)
 | Qué | Resultado | Evidencia |
