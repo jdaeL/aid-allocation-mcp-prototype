@@ -12,6 +12,7 @@
 | I1-1: descarga de ENAHO 2025 (H1) | Archivos presentes y procedencia registrada | [I1-1.txt](04_Evidencia/I1/I1-1.txt) |
 | I1-2: mapeo de ENAHO 2025 (H2) | Aprobado por el responsable; conteo previo ejecutado | [I1-2.txt](04_Evidencia/I1/I1-2.txt) |
 | I1-3: construcción de perfiles ENAHO 2025 | CSV y resumen generados; contrato y conteo previo comprobados | [I1-3.txt](04_Evidencia/I1/I1-3.txt) |
+| I1-4: generación de la fuente C | 1.000 expedientes y manifiesto C; 19 pruebas MCP aprobadas; conteos de S reproducidos | [I1-4.txt](04_Evidencia/I1/I1-4.txt) |
 
 ## Resultados previos reportados (2 de noviembre de 2026, Docker en Windows)
 | Qué | Resultado | Evidencia |
@@ -29,7 +30,7 @@
 | I0-1: paquete de traspaso (estos archivos) | L5 | Generado; falta alinear el índice con la carpeta actual |
 
 ## Pendiente (no existe todavía)
-Cliente MCP por stdio · interfaz de herramientas · grafo y guardarraíl · modelo real (opcional) · auditoría de PII · línea base · `run_batch.py` · dataset C (ENAHO) · análisis descriptivo · informe v5 · diapositivas.
+Cliente MCP por stdio · interfaz de herramientas · grafo y guardarraíl · modelo real (opcional) · auditoría de PII · línea base · `run_batch.py` · análisis descriptivo · informe v5 · diapositivas.
 
 ## Hallazgos por confirmar
 - El único duplicado «ambos con error» que se detectó (EXP-0563) tenía el `hash_alt` coincidente: hipótesis, la función `typo_apellido` a veces sustituye una letra por la misma. Si se confirma, el techo real de detección es algo mayor que 0.83.

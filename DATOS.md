@@ -4,7 +4,7 @@
 | Fuente | Qué es | Real | Sintético | Estado |
 | :--- | :--- | :--- | :--- | :--- |
 | **S** | `generate_dataset.py` (semilla 42) | Nada | Todo | Existe y verificado |
-| **C** | Hogares de la **ENAHO** (INEI) como perfiles; identidad, duplicados e inconsistencias inyectados | Perfil socioeconómico del hogar | Identidad, duplicados, inconsistencias, decisión de referencia | **Por construir (I1)** |
+| **C** | Hogares de la **ENAHO** (INEI) como perfiles; identidad, duplicados e inconsistencias inyectados | Perfil socioeconómico del hogar | Identidad, duplicados, inconsistencias, decisión de referencia | **Lote generado (I1-4)** |
 | **D** *(opcional)* | Muestra desidentificada del **CadÚnico** (Brasil) | Registro administrativo real, de otro país | Igual que C | Solo si la descarga está confirmada el martes 1 dic |
 | **A** | Muestra real de una entidad, anonimizada en origen | Todo | Nada | **Bloqueada: trabajo futuro** |
 
@@ -59,6 +59,8 @@ Conservar faltantes en `perfiles_real.csv`, sin imputación. Excluir del marco d
 El diagnóstico previo a I1-3 aplica el baremo sintético del prototipo a los hogares con datos completos. La banda de límite incluye ambos extremos de ±0.03 respecto del umbral; fuera de la banda, las categorías son no elegible por debajo y elegible por encima. El responsable confirmó el conteo antes de construir perfiles. Véase [la evidencia del diagnóstico](04_Evidencia/I1/I1-2.txt).
 
 I1-3 genera `perfiles_real.csv` y `resumen_perfiles.json` en `03_Datos_publicos/enaho/2025/`. Para ambas columnas de participación, la opción explícita «No recibió» se registra como 0. En el resto de hogares, una selección afirmativa se registra como 1, todas las opciones de beneficio en 0 como 0, y los casos indeterminados se conservan vacíos. El resumen registra los faltantes por campo, las exclusiones del marco, la prevalencia de discapacidad y el conteo por banda. Véase [la ejecución verificada](04_Evidencia/I1/I1-3.txt).
+
+I1-4 consume ese CSV con `generate_dataset.py --perfiles-csv`. Asigna primero los duplicados, luego los casos de subsidio cerrado, los casos límite y los demás casos. Cada selección usa `FACTOR07` entre los perfiles aún disponibles en su estrato. Los duplicados se seleccionan por encima de la banda y los casos de subsidio cerrado fuera de ella. Ambos requieren participación alimentaria afirmativa. El padrón de ruido sigue siendo sintético. El manifiesto de C registra el año y los filtros. Véase [la ejecución de I1-4](04_Evidencia/I1/I1-4.txt).
 
 - CadÚnico: disponibilidad actual de la muestra y licencia: [pendiente].
 

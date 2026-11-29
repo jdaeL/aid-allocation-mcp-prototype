@@ -31,6 +31,7 @@ import json
 import math
 import random
 import sqlite3
+from dataclasses import dataclass
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -40,6 +41,85 @@ import welfare_common as wc
 
 ZONAS = wc.ALMACENES
 DUP_TIPOS = ("exacto", "dni_typo", "apellido_typo", "ambos_typo")
+MARGEN = 0.03
+
+
+@dataclass(frozen=True)
+class Perfil:
+    ingreso: float
+    integrantes: int
+    discapacidad: int
+    puntaje: float
+    peso: float
+    ayuda_alimentaria: bool
+
+
+def seleccionar_perfiles(ruta, tipos, semilla):
+    """Selecciona hogares distintos por estrato, con prioridad para los pools restringidos."""
+    bajo = round(wc.UMBRAL_POBREZA - MARGEN, 4)
+    alto = round(wc.UMBRAL_POBREZA + MARGEN, 4)
+    perfiles = {}
+    vistos, anios = set(), set()
+    excluidos = 0
+    with open(ruta, encoding="utf-8-sig", newline="") as entrada:
+        lector = csv.DictReader(entrada)
+        campos = {"perfil_id", "ingreso_mensual", "integrantes", "discapacidad",
+                  "peso", "participa_ayuda_alimentaria", "fuente", "anio"}
+        if not campos.issubset(lector.fieldnames or ()):
+            raise ValueError("El CSV de perfiles no cumple el contrato")
+        for fila in lector:
+            identificador = fila["perfil_id"].strip()
+            if not identificador or identificador in vistos or fila["fuente"] != "ENAHO":
+                raise ValueError("Perfil ENAHO sin identificador único o con fuente inválida")
+            vistos.add(identificador)
+            anios.add(int(fila["anio"]))
+            valores = [fila[c].strip() for c in ("ingreso_mensual", "integrantes", "discapacidad")]
+            if not all(valores):
+                excluidos += 1
+                continue
+            ingreso, integrantes, disc = float(valores[0]), int(valores[1]), int(valores[2])
+            peso = float(fila["peso"])
+            alimentaria = fila["participa_ayuda_alimentaria"].strip()
+            if (not math.isfinite(ingreso) or integrantes < 1 or disc not in (0, 1)
+                    or not math.isfinite(peso) or peso <= 0 or alimentaria not in ("", "0", "1")):
+                raise ValueError("El CSV contiene un perfil con valores fuera del contrato")
+            puntaje = wc.score_vulnerabilidad(ingreso, integrantes, disc)
+            perfiles[identificador] = Perfil(ingreso, integrantes, disc, puntaje, peso, alimentaria == "1")
+
+    if len(anios) != 1:
+        raise ValueError("El CSV debe contener perfiles de un solo año ENAHO")
+
+    rng = random.Random(semilla)
+    seleccion = {}
+    for grupo, condicion in (
+        (("duplicado",), lambda p: p.ayuda_alimentaria and p.puntaje > alto),
+        (("normal_trap",), lambda p: p.ayuda_alimentaria and not bajo <= p.puntaje <= alto),
+        (("limite",), lambda p: bajo <= p.puntaje <= alto),
+        (("normal", "inconsistente"), lambda p: not bajo <= p.puntaje <= alto),
+    ):
+        indices = [i for i, tipo in enumerate(tipos) if tipo in grupo]
+        if not indices:
+            continue
+        # Orden de llegadas exponenciales: cada extracción es proporcional
+        # al peso de los perfiles todavía disponibles en el estrato.
+        orden = sorted((k for k, p in perfiles.items() if condicion(p)),
+                       key=lambda k: rng.expovariate(perfiles[k].peso))
+        if len(orden) < len(indices):
+            raise ValueError(f"Perfiles insuficientes para {', '.join(grupo)}: {len(orden)} de {len(indices)}")
+        for i, k in zip(indices, orden):
+            seleccion[i] = perfiles.pop(k)
+
+    return seleccion, {
+        "fuente": "C", "anio": anios.pop(),
+        "filtros": {
+            "hogares_en_csv": len(vistos), "excluidos_por_faltantes": excluidos,
+            "peso": "FACTOR07", "sin_reemplazo": True,
+            "banda_inclusiva": [bajo, alto],
+            "duplicados": "ayuda alimentaria afirmativa y puntaje por encima de la banda",
+            "trampas": "ayuda alimentaria afirmativa y puntaje fuera de la banda",
+            "segmentacion_geografica": "Sector_* aleatorio e independiente del departamento",
+        },
+    }
 
 
 def sha256_file(p: Path) -> str:
@@ -102,7 +182,8 @@ def main() -> None:
     ap.add_argument("--stock", type=int, default=1500, help="stock inicial por almacén")
     ap.add_argument("--fecha-ref", default="2026-09-01")
     ap.add_argument("--seed", type=int, default=42)
-    ap.add_argument("--out", default="data")
+    ap.add_argument("--out", help="Directorio de salida (data para S; data/C para C)")
+    ap.add_argument("--perfiles-csv", help="CSV de hogares ENAHO para generar la fuente C")
     a = ap.parse_args()
 
     if abs(sum(a.dup_mix) - 1) > 1e-6:
@@ -119,8 +200,14 @@ def main() -> None:
         fk = Faker("es_MX")
     fk.seed_instance(a.seed)
     fecha_ref = date.fromisoformat(a.fecha_ref)
+    archivo_perfiles = vars(a).pop("perfiles_csv")
+    a.out = a.out if a.out is not None else ("data/C" if archivo_perfiles else "data")
     out = Path(a.out)
-    out.mkdir(parents=True, exist_ok=True)
+    if archivo_perfiles and any((out / nombre).exists() for nombre in (
+        "expedientes_raw.csv", "expedientes_anon.jsonl", "ground_truth.csv",
+        "pii_canaries.json", "welfare.db", "dataset_manifest.json",
+    )):
+        ap.error("La fuente C requiere un directorio de salida sin artefactos de otro dataset")
 
     usados: set[str] = set()
 
@@ -144,6 +231,13 @@ def main() -> None:
     rng.shuffle(tipos)
     dup_tipos = rng.choices(DUP_TIPOS, weights=a.dup_mix, k=a.n_dup)
     dup_iter = iter(dup_tipos)
+    seleccion, metadatos = {}, {}
+    if archivo_perfiles:
+        try:
+            seleccion, metadatos = seleccionar_perfiles(archivo_perfiles, tipos, a.seed)
+        except (OSError, ValueError) as error:
+            ap.error(str(error))
+    out.mkdir(parents=True, exist_ok=True)
 
     expedientes, gt, padron_rows, benef_rows = [], [], [], {}
 
@@ -152,9 +246,14 @@ def main() -> None:
         p = persona()
         zona = rng.choice(ZONAS)
         dup_tipo = ""
+        perfil = seleccion.get(k - 1)
+        if perfil:
+            ingreso, integ, disc, s = perfil.ingreso, perfil.integrantes, perfil.discapacidad, perfil.puntaje
+        else:
+            categoria = "elegible" if tipo == "duplicado" else ("limite" if tipo == "limite" else "normal")
+            ingreso, integ, disc, s = sample_hogar(rng, categoria)
 
         if tipo == "duplicado":
-            ingreso, integ, disc, s = sample_hogar(rng, "elegible")
             dup_tipo = next(dup_iter)
             # el padrón histórico guarda la identidad ORIGINAL del beneficiario
             pad_id = wc.hash_id_from_dni(p["dni"])
@@ -167,10 +266,6 @@ def main() -> None:
             meses = rng.uniform(0.5, 5.5)
             padron_rows.append((pad_id, pad_alt, "CANASTA_EMERGENCIA",
                                 (fecha_ref - timedelta(days=int(meses * 30))).isoformat(), "ACTIVO"))
-        elif tipo == "limite":
-            ingreso, integ, disc, s = sample_hogar(rng, "limite")
-        else:
-            ingreso, integ, disc, s = sample_hogar(rng, "normal")
 
         h_id = wc.hash_id_from_dni(p["dni"])
         h_alt = wc.hash_alt(p["apellido_paterno"], p["fecha_nacimiento"])
@@ -180,7 +275,7 @@ def main() -> None:
         if tipo in ("normal", "normal_trap"):
             reg_ingreso = round(ingreso * rng.uniform(0.97, 1.03), 2)
         elif tipo == "inconsistente":
-            if rng.random() < 0.6:                       # declara un ingreso muy inferior al registrado
+            if rng.random() < 0.6 and (not perfil or ingreso > 0):
                 reg_ingreso = round(ingreso * rng.uniform(1.5, 2.5), 2)
             else:                                        # declara otra carga familiar
                 reg_integ = max(1, integ + rng.choice([-2, -1, 1, 2]))
@@ -259,6 +354,7 @@ def main() -> None:
 
     n_detectables = sum(1 for t in dup_tipos if t != "ambos_typo")
     manifest = {
+        **metadatos,
         "parametros": vars(a),
         "conteos": {"n": a.n, "duplicados": a.n_dup, "limite": a.n_limite, "inconsistentes": a.n_incons,
                     "trampas_subsidio_cerrado": a.n_traps, "normales_total": n_normal,
@@ -268,7 +364,8 @@ def main() -> None:
         "archivos_sha256": {n: sha256_file(out / n) for n in
                             ["expedientes_raw.csv", "expedientes_anon.jsonl", "ground_truth.csv",
                              "pii_canaries.json", "welfare.db"]},
-        "nota": "Datos 100% sintéticos; parámetros del baremo no oficiales.",
+        "nota": ("Perfiles de hogares ENAHO; identidades, sectores, padrón y casos inyectados sintéticos."
+                 if archivo_perfiles else "Datos 100% sintéticos; parámetros del baremo no oficiales."),
     }
     (out / "dataset_manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False),
                                                encoding="utf-8")
