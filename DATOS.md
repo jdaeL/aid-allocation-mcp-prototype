@@ -22,9 +22,9 @@
 | :--- | :--- | :--- |
 | `ingreso_mensual_estimado` | Ingreso del hogar (sumaria) *(verificar variable, unidad y periodo)* | Conversión a mensual |
 | `carga_familiar` | Miembros del hogar | — |
-| `discapacidad_flag` | Limitaciones permanentes *(verificar módulo)* | Si falta, se asigna con la tasa observada y se declara |
-| `zona_geografica` | Departamento o ubigeo | Mapeo a `Sector_*` |
-| `padron_historico` | Participación en programas sociales *(verificar módulo)*, **sin fechas** | Fechas dentro o fuera de la ventana de 6 meses |
+| `discapacidad_flag` | Al menos un miembro con limitación permanente autorreportada | — |
+| `zona_geografica` | Departamento descriptivo derivado de UBIGEO | Asignación aleatoria de `Sector_*` con semilla 42, independiente del departamento |
+| `padron_historico` | Solo se usa la participación alimentaria para el padrón y el pool de duplicados | Fechas dentro o fuera de la ventana de 6 meses |
 | `hash_id`, `hash_alt` | No existen identificadores | Identidad sintética (DNI, apellido, nacimiento) |
 | Duplicados, inconsistencias, decisión | No existen | Se inyectan igual que en S |
 
@@ -39,19 +39,24 @@
 - **`Enaho01-2025-100.csv`:** [recurso de muestra](https://www.datosabiertos.gob.pe/dataset/encuesta-nacional-de-hogares-enaho-2025-instituto-nacional-de-estad%C3%ADstica-e-inform%C3%A1tica-%E2%80%93-1). Presencia comprobada.
 - **H1:** confirmación humana de los términos de uso recibida en la conversación del proyecto el 29 de noviembre de 2026.
 - **Diccionario:** `20_Diccionario_2025.pdf`, presente junto al ZIP. El módulo 34 incluye la documentación específica `Sumaria_2025.pdf`.
-- **Pendiente:** aprobación humana del mapeo (H2) y cita IEEE (I1-5).
+- **Pendiente:** cita IEEE (I1-5).
 
-### Propuesta de mapeo ENAHO 2025 (I1-2, pendiente de H2)
+### Mapeo ENAHO 2025 (I1-2, aprobado en H2)
 
 | Campo | Fuente y transformación propuesta | Referencia |
 | :--- | :--- | :--- |
 | `ingreso_mensual` | Sumaria, módulo 34: `INGHOG2D / 12`, ingreso neto total anual del hogar. | Sumaria, pp. 19 y 24 |
 | `integrantes` | Sumaria: `MIEPERHO`, total de miembros. El módulo 200 permite identificar miembros con `P204` para el cruce con Salud. | Sumaria, pp. 2 y 21; diccionario, pp. 29–30 |
-| `discapacidad` | Salud, módulo 400: 1 si algún miembro del hogar responde sí en `P401H1`–`P401H6`. Mantener como faltante los hogares cuya información no permite concluir. | Diccionario, pp. 120–122 |
-| `zona` y `peso` | Derivar el departamento de los dos primeros dígitos de `UBIGEO`; usar `FACTOR07` como peso anual. | Diccionario, p. 7; Sumaria, pp. 2 y 24 |
-| `participa_programa` | Propuesta inicial: ayuda alimentaria reportada en los últimos tres meses, con las opciones `P701$01`–`P701$10` del módulo 700 (ZIP 37). Confirmar en H2 si se incorporan programas no alimentarios y si un hogar sin respuesta válida queda como faltante. Las fechas para el padrón del prototipo se sintetizan. | Diccionario, pp. 77–85 |
+| `discapacidad` | Al menos un miembro con limitación permanente autorreportada. Salud (400): 1 si algún miembro responde sí en `P401H1`–`P401H6`; 0 si todos los miembros tienen seis respuestas negativas; faltante si no puede determinarse. Reportar prevalencia entre hogares con dato válido. | Diccionario, pp. 120–122 |
+| `departamento` y `peso` | Derivar el departamento de los dos primeros dígitos de `UBIGEO`. Usar `FACTOR07` como peso anual de muestreo. | Diccionario, p. 7; Sumaria, pp. 2 y 24 |
+| `participa_ayuda_alimentaria` | Opciones `P701$01`–`P701$10` del módulo 700 (ZIP 37), ayuda reportada en los últimos tres meses. Es la única variable de participación usada en duplicados y padrón; si falta, el hogar no entra al pool de duplicados. | Diccionario, pp. 77–78 |
+| `participa_otro_programa` | Opciones `P710$*` del módulo 700 (ZIP 37), programas no alimentarios reportados en los últimos tres años. Campo descriptivo. | Diccionario, pp. 78–80 |
 
-Cruce propuesto por `CONGLOME`, `VIVIENDA` y `HOGAR`, añadiendo `CODPERSO` para unir los módulos de personas. Conservar ceros a la izquierda. Generar `perfil_id` interno y exportar únicamente los campos de `perfiles_real.csv`, sin las claves originales del cruce.
+Cruzar por `CONGLOME`, `VIVIENDA` y `HOGAR`, añadiendo `CODPERSO` para unir los módulos de personas. Conservar ceros a la izquierda. Generar `perfil_id` interno y exportar únicamente los campos de `perfiles_real.csv`, sin las claves originales del cruce.
+
+Conservar faltantes en `perfiles_real.csv`, sin imputación. Excluir del marco de muestreo los hogares con faltantes en ingreso, integrantes o discapacidad e informar cantidad y porcentaje sobre el total de hogares. Muestrear con `FACTOR07`, sin reemplazo y con semilla 42. En los expedientes del prototipo, asignar `Sector_*` al azar con semilla 42 y declarar que esa asignación es sintética.
+
+El diagnóstico previo a I1-3 aplica el baremo sintético del prototipo a los hogares con datos completos. La banda de límite incluye ambos extremos de ±0.03 respecto del umbral; fuera de la banda, las categorías son no elegible por debajo y elegible por encima. La aprobación del conteo queda pendiente antes de construir perfiles. Véase [la evidencia](04_Evidencia/I1/I1-2.txt).
 
 - CadÚnico: disponibilidad actual de la muestra y licencia: [pendiente].
 
