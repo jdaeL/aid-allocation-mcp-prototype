@@ -15,6 +15,7 @@
 | I1-4: generación de la fuente C | 1.000 expedientes y manifiesto C; 19 pruebas MCP aprobadas; conteos de S reproducidos | [I1-4.txt](04_Evidencia/I1/I1-4.txt) |
 | I1-5: procedencia y citas IEEE de ENAHO 2025 | Sección completa en DATOS.md | [I1-5.txt](04_Evidencia/I1/I1-5.txt) |
 | I2-1: interfaz de herramientas y cliente directo | 984/1000 coincidencias sobre S; formato de error comprobado en las cuatro herramientas | [I2-1.txt](04_Evidencia/I2/I2-1.txt) |
+| I2-2: esquema del orquestador y modelo simulado | Importaciones verificadas y 16 pruebas unitarias aprobadas | [I2-2.txt](04_Evidencia/I2/I2-2.txt) |
 
 ## Resultados previos reportados (2 de noviembre de 2026, Docker en Windows)
 | Qué | Resultado | Evidencia |
