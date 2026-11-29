@@ -1,0 +1,13 @@
+git diff --check; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; rg -n 'Referencias IEEE|^\[1\]|^\[2\]|ODbL|Recursos utilizados en C' DATOS.md | 2026-11-29 (America/Lima) | fbf5585e6a0b2352492339a22028296c0125d8ad + DATOS.md de este cambio | Codex
+
+Criterio de salida: sección de procedencia y cita IEEE completa en DATOS.md.
+La ficha oficial confirma autor institucional, publicación, recursos y licencia. La portada del diccionario, inspeccionada en I1-2, confirma Lima y mayo de 2026.
+
+Salida completa (código 0):
+42:- **Publicación y licencia:** la ficha oficial indica lanzamiento el 30 de junio de 2026 y declara la Open Data Commons Open Database License (ODbL). El año de la encuesta es 2025. [Ficha oficial](https://www.datosabiertos.gob.pe/dataset/encuesta-nacional-de-hogares-enaho-2025-instituto-nacional-de-estad%C3%ADstica-e-inform%C3%A1tica-%E2%80%93).
+43:- **Recursos utilizados en C:** del ZIP completo se usaron Sumaria (ZIP 34), Miembros del hogar (ZIP 02, cuestionario 200), Salud (ZIP 04, cuestionario 400) y Programas Sociales (ZIP 37, archivo del cuestionario 700). El CSV de muestra se conserva como recurso de inspección.
+45:### Referencias IEEE (I1-5)
+49:[1] Instituto Nacional de Estadística e Informática, “Encuesta Nacional de Hogares (ENAHO) 2025,” Plataforma Nacional de Datos Abiertos, 30 jun. 2026. [Conjunto de datos en línea]. Consultado el 29 nov. 2026. [Disponible en la ficha oficial](https://www.datosabiertos.gob.pe/dataset/encuesta-nacional-de-hogares-enaho-2025-instituto-nacional-de-estad%C3%ADstica-e-inform%C3%A1tica-%E2%80%93).
+51:[2] Instituto Nacional de Estadística e Informática, “Encuesta Nacional de Hogares 2025: Diccionario de datos,” Lima, Perú, may. 2026. [PDF en línea]. Consultado el 29 nov. 2026. [Disponible en la ficha del diccionario](https://www.datosabiertos.gob.pe/dataset/encuesta-nacional-de-hogares-enaho-2025-instituto-nacional-de-estad%C3%ADstica-e-inform%C3%A1tica-%E2%80%93-0).
+
+Resultado: cumple.

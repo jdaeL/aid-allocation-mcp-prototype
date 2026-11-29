@@ -1,0 +1,22 @@
+$repo = (Get-Location).Path; docker run --rm --network none --env LANGSMITH_TRACING=false --mount "type=bind,source=$repo/codigo/orchestrator,target=/app/orchestrator,readonly" --mount "type=bind,source=$repo/codigo/run_graph.py,target=/app/run_graph.py,readonly" --mount "type=bind,source=$repo/codigo/welfare_common.py,target=/app/welfare_common.py,readonly" --mount "type=bind,source=$repo/codigo/mcp_server.py,target=/app/mcp_server.py,readonly" --mount "type=bind,source=$repo/codigo/test_mcp_zones.py,target=/app/test_mcp_zones.py,readonly" --mount "type=bind,source=$repo/codigo/test_orchestrator_state.py,target=/app/test_orchestrator_state.py,readonly" --mount "type=bind,source=$repo/codigo/data/I1-4/S/expedientes_anon.jsonl,target=/data/expedientes_anon.jsonl,readonly" --mount "type=bind,source=$repo/codigo/data/I1-4/S/ground_truth.csv,target=/data/ground_truth.csv,readonly" --mount "type=bind,source=$repo/codigo/data/I1-4/S/welfare.db,target=/data/welfare.db,readonly" gesiti-i2-langgraph:local sh -ec 'python -B -W ignore::UserWarning run_graph.py --llm mock --data /data --out /tmp/graph_results.csv; python -B -m pytest -q -p no:cacheprovider test_orchestrator_state.py test_mcp_zones.py' | 2026-11-29 (America/Lima) | f11bf5a97a80447a72942c2e158cde6284b317e7 + cambios de I2-3 | Codex
+
+Imagen de verificación (Python 3.11):
+@'
+FROM scripts-experimentales-gesiti-app:latest
+RUN python -m pip install --no-cache-dir langgraph==1.2.24 pydantic==2.14.2
+'@ | docker build -t gesiti-i2-langgraph:local -
+
+Criterio de salida: 984/1000 coincidencias con ground truth y 0 discrepancias entre el modelo simulado y la ruta determinista sobre S.
+
+Salida completa (código 0):
+Procesados: 1000
+Coincidencias con ground truth: 984/1000
+Discrepancias modelo/guardarraíl: 0
+  APROBADO: 463
+  OBSERVADO_INCONSISTENTE: 50
+  RECHAZADO_DUPLICADO: 84
+  RECHAZADO_NO_ELEGIBLE: 403
+...................................                                      [100%]
+35 passed in 2.96s
+
+Resultado: cumple.

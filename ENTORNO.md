@@ -1,7 +1,9 @@
 # ENTORNO — Docker, comandos y tropiezos conocidos
 
 ## Stack
-Python 3.11 (imagen `python:3.11-slim`), Docker Compose, `pytest` 9.2.0, SDK de MCP rama 2.x *(registrar versión exacta con `docker compose run --rm app pip freeze`)*, Faker, NumPy, pandas, SciPy, statsmodels. Por añadir en I2: LangGraph y Pydantic *(fijar versiones y anotarlas)*.
+Python 3.11 (imagen `python:3.11-slim`), Docker Compose, `pytest` 9.2.0, SDK de MCP rama 2.x *(registrar versión exacta con `docker compose run --rm app pip freeze`)*, Faker, NumPy, pandas, SciPy, statsmodels, Pydantic 2.14.2 (I2-2) y LangGraph 1.2.24 (I2-3).
+
+I2-5 usa AnyIO 4.16.0 para adaptar el cliente asíncrono del SDK a `ToolClient`. La prueba por stdio usó el SDK de MCP 2.3.0.
 
 ## Variables de entorno (solo nombres; los valores están en `.env`, que no se lee ni se sube)
 `WELFARE_HMAC_KEY` · `WELFARE_SUPERVISOR_KEY` · `WELFARE_AUDIT_KEY` · en Docker: `WELFARE_DB=/data/welfare.db`, `WELFARE_AUDIT_LOG=/data/audit_log.jsonl`
@@ -17,6 +19,7 @@ docker compose build
 docker compose run --rm app python generate_dataset.py --n 1000 --n-dup 100 --seed 42 --out /data --dup-mix 0.4 0.3 0.1 0.2
 docker compose run --rm app pytest -q test_mcp_zones.py
 docker compose run --rm app python run_smoke.py --data /data
+docker compose run --rm app python run_graph.py --llm mock --client stdio --data /data/I1-4/S
 docker compose run --rm app python demo_bitacora.py --data /data
 ```
 

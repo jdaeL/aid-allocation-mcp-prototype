@@ -1,0 +1,11 @@
+$repo = (Get-Location).Path; docker run --rm --network none --mount "type=bind,source=$repo/codigo/orchestrator,target=/app/orchestrator,readonly" --mount "type=bind,source=$repo/codigo/welfare_common.py,target=/app/welfare_common.py,readonly" --mount "type=bind,source=$repo/codigo/test_orchestrator_state.py,target=/app/test_orchestrator_state.py,readonly" scripts-experimentales-gesiti-app:latest sh -ec "python -B -c 'from orchestrator.state import SolicitudState; from orchestrator.llm import LLMClient, MockLLM; print(SolicitudState.__name__, LLMClient.__name__, MockLLM.__name__)' && python -B -m pytest -q -p no:cacheprovider test_orchestrator_state.py" | 2026-11-29 (America/Lima) | 134e951c2d055e3f7b3686781b3905f761dad6e5 + cambios de I2-2 | Codex
+
+Criterio: estado e interfaz importables; pruebas unitarias del esquema.
+Entorno: Docker, Python 3.11, Pydantic 2.14.2 (versión comprobada en la imagen local).
+
+Salida completa (código 0):
+SolicitudState LLMClient MockLLM
+................                                                         [100%]
+16 passed in 0.29s
+
+Resultado: cumple.

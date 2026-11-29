@@ -1,0 +1,80 @@
+Inspección de elegibilidad previa a I1-3 | 2026-11-29 (America/Lima) | 5733e07a1d31684ae81fb6f9d44bacd6c7c1e863 | Codex
+H2 aprobado por el responsable con los ajustes registrados en DATOS.md y el contrato.
+Comando ejecutado (PowerShell):
+@'
+import csv, io, math, sys, zipfile
+from collections import Counter, defaultdict
+sys.path.insert(0, 'codigo')
+from welfare_common import score_vulnerabilidad, UMBRAL_POBREZA
+key = ('CONGLOME','VIVIENDA','HOGAR')
+person = key + ('CODPERSO',)
+
+def rows(package, module, filename):
+    with zipfile.ZipFile(io.BytesIO(package.read(f'1031-Modulo{module}.zip'))) as nested:
+        with nested.open(f'1031-Modulo{module}/{filename}') as stream:
+            yield from csv.DictReader(io.TextIOWrapper(stream, encoding='utf-8-sig', errors='replace'), delimiter=';')
+
+def k(row, columns):
+    return tuple(row[c].strip() for c in columns)
+
+def number(raw):
+    try:
+        value = float(raw.strip().replace(',', '.'))
+        return value if math.isfinite(value) else None
+    except ValueError:
+        return None
+
+with zipfile.ZipFile('03_Datos_publicos/enaho/2025/2025.zip') as archive:
+    roster = defaultdict(set)
+    for row in rows(archive, '02', 'Enaho01-2025-200.csv'):
+        if row['P204'].strip() == '1':
+            roster[k(row,key)].add(k(row,person))
+    health = {}
+    for row in rows(archive, '04', 'Enaho01A-2025-400.csv'):
+        flags = [row[f'P401H{i}'].strip() for i in range(1,7)]
+        pk = k(row, person)
+        assert pk not in health, 'Duplicate health join key'
+        health[pk] = 1 if '1' in flags else (0 if all(v == '2' for v in flags) else None)
+    seen, counts, missing, weight = set(), Counter(), Counter(), Counter()
+    for row in rows(archive,'34','Sumaria-2025.csv'):
+        hk = k(row,key)
+        assert hk not in seen, 'Duplicate household join key'
+        seen.add(hk)
+        members = roster.get(hk, ())
+        disability = [health.get(pk) for pk in members]
+        disc = 1 if 1 in disability else (0 if disability and all(v == 0 for v in disability) else None)
+        income, size, w = map(number, (row['INGHOG2D'],row['MIEPERHO'],row['FACTOR07']))
+        if disc is not None:
+            counts['disability_known'] += 1
+            counts['disability_yes'] += disc
+        invalid = {'income':income is None,'size':size is None or size < 1 or not size.is_integer(),'disability':disc is None}
+        missing.update(reason for reason, bad in invalid.items() if bad)
+        if any(invalid.values()):
+            counts['excluded'] += 1
+            continue
+        assert w is not None and w > 0, 'Invalid sampling weight among complete households'
+        score = score_vulnerabilidad(income/12, int(size), disc)
+        category = 'below' if score < round(UMBRAL_POBREZA-.03,4) else ('above' if score > round(UMBRAL_POBREZA+.03,4) else 'border')
+        counts[category] += 1
+        counts['eligible_at_threshold'] += score >= UMBRAL_POBREZA
+        counts['eligible_in_border'] += category == 'border' and score >= UMBRAL_POBREZA
+        weight[category] += w
+print('households',len(seen),'threshold',UMBRAL_POBREZA)
+print('counts',dict(counts))
+print('missing by field', dict(missing))
+n = len(seen)-counts['excluded']
+for c in ('below','border','above'):
+    print(c, 'count_pct', round(100*counts[c]/n,4), 'weighted_pct',round(100*weight[c]/sum(weight.values()),4))
+print('excluded_pct',round(100*counts['excluded']/len(seen),4))
+print('disability_pct_known',round(100*counts['disability_yes']/counts['disability_known'],4))
+'@ | python -B -
+
+Salida completa (código 0):
+households 33702 threshold 0.5
+counts {'disability_known': 33652, 'disability_yes': 5531, 'below': 27599, 'eligible_at_threshold': 4943, 'eligible_in_border': 1059, 'border': 2169, 'above': 3884, 'excluded': 50}
+missing by field {'disability': 50}
+below count_pct 82.013 weighted_pct 83.28
+border count_pct 6.4454 weighted_pct 6.0452
+above count_pct 11.5417 weighted_pct 10.6748
+excluded_pct 0.1484
+disability_pct_known 16.4359

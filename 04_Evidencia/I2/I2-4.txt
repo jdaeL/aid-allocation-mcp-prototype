@@ -1,0 +1,11 @@
+$repo = (Get-Location).Path; docker run --rm --network none --env LANGSMITH_TRACING=false --mount "type=bind,source=$repo/codigo/orchestrator,target=/app/orchestrator,readonly" --mount "type=bind,source=$repo/codigo/welfare_common.py,target=/app/welfare_common.py,readonly" --mount "type=bind,source=$repo/codigo/mcp_server.py,target=/app/mcp_server.py,readonly" --mount "type=bind,source=$repo/codigo/test_mcp_zones.py,target=/app/test_mcp_zones.py,readonly" --mount "type=bind,source=$repo/codigo/test_orchestrator_state.py,target=/app/test_orchestrator_state.py,readonly" --mount "type=bind,source=$repo/codigo/test_orchestrator_guardarrail.py,target=/app/test_orchestrator_guardarrail.py,readonly" gesiti-i2-langgraph:local python -B -W ignore::UserWarning -m pytest -q -s -p no:cacheprovider test_orchestrator_guardarrail.py test_orchestrator_state.py test_mcp_zones.py | 2026-11-29 (America/Lima) | d1e3f131e0fc8d4b701f97e754882efd27d8f3e7 + prueba de I2-4 | Codex
+
+Criterio de salida: ante una propuesta deliberadamente incorrecta, se conserva la decisión determinista y se contabiliza la discrepancia.
+Alcance: grafo LangGraph y Supervisor reales; respuestas MCP simuladas. Se probaron inconsistencia, duplicidad, inelegibilidad y aprobación con stock. Se verificó que solo la aprobación determinista solicitó la reserva.
+
+Salida completa (código 0):
+Control: 0/4 expedientes discrepantes. Inyección: 4/4 expedientes discrepantes (8 propuestas contradictorias).
+....................................
+36 passed in 3.19s
+
+Resultado: cumple. El conteo es por expediente, incluso cuando varias propuestas del mismo expediente discrepan.

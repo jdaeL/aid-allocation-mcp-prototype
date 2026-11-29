@@ -6,16 +6,19 @@ Si un archivo cambia de formato, se avisa antes y se actualiza este documento.
 | Columna | Tipo | Descripción |
 | :--- | :--- | :--- |
 | `perfil_id` | texto | Identificador interno del hogar (no es identidad) |
-| `ingreso_mensual` | número | Ingreso mensual del hogar en soles |
-| `integrantes` | entero ≥ 1 | Miembros del hogar |
-| `discapacidad` | 0 o 1 | Algún miembro con limitación permanente |
-| `zona` | texto | Departamento o región |
-| `participa_programa` | 0 o 1 | Hogar participa en algún programa social |
-| `peso` | número | Factor de expansión (para muestrear) |
+| `ingreso_mensual` | número o vacío | Ingreso neto mensual del hogar en soles |
+| `integrantes` | entero ≥ 1 o vacío | Miembros del hogar |
+| `discapacidad` | 0, 1 o vacío | Al menos un miembro con limitación permanente autorreportada |
+| `departamento` | texto o vacío | Departamento descriptivo derivado de UBIGEO |
+| `participa_ayuda_alimentaria` | 0, 1 o vacío | Ayuda alimentaria reportada en los últimos tres meses. Único indicador de participación para padrón y duplicados. Un valor vacío excluye al hogar del pool de duplicados. |
+| `participa_otro_programa` | 0, 1 o vacío | Participación no alimentaria reportada en los últimos tres años; uso descriptivo |
+| `peso` | número positivo o vacío | Factor de expansión anual `FACTOR07` |
 | `fuente` | texto | `ENAHO` |
 | `anio` | entero | Año de la encuesta |
 
-Ejemplo: `H0001,1480.50,4,0,Arequipa,1,152.3,ENAHO,2024`
+Ejemplo: `H0001,1480.50,4,0,Arequipa,1,,152.3,ENAHO,2025`
+
+Conservar los faltantes como campos vacíos, sin imputación. El requisito de completitud de ingreso, integrantes y discapacidad se aplica al marco de muestreo. Registrar el número y porcentaje excluido e informar la prevalencia de discapacidad entre los hogares con dato válido. El muestreo es ponderado por `FACTOR07`, sin reemplazo, con semilla 42. El campo `zona` de los expedientes se asigna al azar entre `Sector_*` con semilla 42, independientemente del departamento.
 
 ## `expedientes_anon.jsonl` — produce I1 (existe para S); consumen I2 y I3
 Una línea por expediente:

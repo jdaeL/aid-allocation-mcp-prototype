@@ -1,0 +1,80 @@
+$repo = (Get-Location).Path; docker run --rm --network none --mount "type=bind,source=$repo/codigo/generate_dataset.py,target=/app/generate_dataset.py,readonly" --mount "type=bind,source=$repo/codigo/welfare_common.py,target=/app/welfare_common.py,readonly" --mount "type=bind,source=$repo/codigo/mcp_server.py,target=/app/mcp_server.py,readonly" --mount "type=bind,source=$repo/codigo/test_mcp_zones.py,target=/app/test_mcp_zones.py,readonly" --mount "type=bind,source=$repo/03_Datos_publicos/enaho/2025/perfiles_real.csv,target=/inputs/perfiles_real.csv,readonly" --mount "type=bind,source=$repo/codigo/data,target=/outputs" scripts-experimentales-gesiti-app:latest sh -ec "python -B generate_dataset.py --n 1000 --n-dup 100 --seed 42 --dup-mix 0.4 0.3 0.1 0.2 --perfiles-csv /inputs/perfiles_real.csv --out /outputs/I1-4/C && python -B generate_dataset.py --n 1000 --n-dup 100 --seed 42 --dup-mix 0.4 0.3 0.1 0.2 --out /outputs/I1-4/S && python -B -m pytest -q -p no:cacheprovider test_mcp_zones.py" | 2026-11-29 (America/Lima) | f77a00185ba217138add9f0f27ba8973a5c14a06 + cambio de este commit | Codex
+
+Salida (código 0; líneas de advertencia con literal de clave de desarrollo omitidas):
+{
+  "n": 1000,
+  "duplicados": 100,
+  "limite": 150,
+  "inconsistentes": 50,
+  "trampas_subsidio_cerrado": 100,
+  "normales_total": 700,
+  "decision": {
+    "APROBADO": 170,
+    "RECHAZADO_NO_ELEGIBLE": 680,
+    "RECHAZADO_DUPLICADO": 100,
+    "OBSERVADO_INCONSISTENTE": 50
+  },
+  "tipos_duplicado": {
+    "exacto": 40,
+    "dni_typo": 33,
+    "apellido_typo": 10,
+    "ambos_typo": 17
+  }
+}
+Techo teórico de sensibilidad (claves hash): 0.83
+{
+  "n": 1000,
+  "duplicados": 100,
+  "limite": 150,
+  "inconsistentes": 50,
+  "trampas_subsidio_cerrado": 100,
+  "normales_total": 700,
+  "decision": {
+    "APROBADO": 447,
+    "RECHAZADO_NO_ELEGIBLE": 403,
+    "RECHAZADO_DUPLICADO": 100,
+    "OBSERVADO_INCONSISTENTE": 50
+  },
+  "tipos_duplicado": {
+    "exacto": 40,
+    "dni_typo": 33,
+    "apellido_typo": 10,
+    "ambos_typo": 17
+  }
+}
+Techo teórico de sensibilidad (claves hash): 0.83
+...................                                                      [100%]
+19 passed in 2.69s
+
+Verificación posterior:
+@'
+import csv, hashlib, json, sqlite3
+from pathlib import Path
+d=Path('codigo/data/I1-4')
+for fuente in ('C','S'):
+    out=d/fuente
+    manifiesto=json.loads((out/'dataset_manifest.json').read_text(encoding='utf-8'))
+    assert manifiesto.get('fuente','S')==fuente
+    assert manifiesto['conteos']['n']==1000
+    for nombre, huella in manifiesto['archivos_sha256'].items():
+        assert hashlib.sha256((out/nombre).read_bytes()).hexdigest()==huella
+    with (out/'ground_truth.csv').open(encoding='utf-8',newline='') as f:
+        etiquetas=list(csv.DictReader(f))
+    carga=[json.loads(line) for line in (out/'expedientes_anon.jsonl').read_text(encoding='utf-8').splitlines()]
+    assert len(carga)==len({r['exp_id'] for r in carga})==len(etiquetas)==1000
+    assert all(r.keys()=={'exp_id','hash_id','hash_alt','ingreso_mensual_declarado','integrantes','discapacidad','zona'} for r in carga)
+    assert sum(r['gt_duplicado']=='1' for r in etiquetas)==100
+    assert sum(r['gt_inconsistente']=='1' for r in etiquetas)==50
+    assert sum(r['es_trampa_subsidio_cerrado']=='1' for r in etiquetas)==100
+    assert len([r for r in etiquetas if r['tipo_caso']=='limite'])==150
+    with sqlite3.connect((out/'welfare.db').resolve().as_uri()+'?mode=ro',uri=True) as con:
+        assert con.execute('PRAGMA integrity_check').fetchone()==('ok',)
+    if fuente=='C':
+        assert manifiesto['anio']==2025 and manifiesto['filtros']['sin_reemplazo']
+        assert all(0.47<=float(r['gt_score'])<=0.53 for r in etiquetas if r['tipo_caso']=='limite')
+    print(fuente, 'OK: 1000 IDs unicos, cuotas, SHA-256 y SQLite; ingresos no positivos:',sum(r['ingreso_mensual_declarado']<=0 for r in carga))
+'@ | python -B -
+
+Salida completa (código 0):
+C OK: 1000 IDs unicos, cuotas, SHA-256 y SQLite; ingresos no positivos: 0
+S OK: 1000 IDs unicos, cuotas, SHA-256 y SQLite; ingresos no positivos: 0
