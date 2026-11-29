@@ -1,0 +1,36 @@
+$repo = (Get-Location).Path; docker run --rm --network none --mount "type=bind,source=$repo/codigo/run_smoke.py,target=/app/run_smoke.py,readonly" --mount "type=bind,source=$repo/codigo/mcp_server.py,target=/app/mcp_server.py,readonly" --mount "type=bind,source=$repo/codigo/welfare_common.py,target=/app/welfare_common.py,readonly" --mount "type=bind,source=$repo/codigo/orchestrator/tools.py,target=/app/orchestrator/tools.py,readonly" --mount "type=bind,source=$repo/codigo/data/I1-4/S/expedientes_anon.jsonl,target=/data/expedientes_anon.jsonl,readonly" --mount "type=bind,source=$repo/codigo/data/I1-4/S/ground_truth.csv,target=/data/ground_truth.csv,readonly" --mount "type=bind,source=$repo/codigo/data/I1-4/S/welfare.db,target=/data/welfare.db,readonly" scripts-experimentales-gesiti-app:latest python -B -W ignore::UserWarning run_smoke.py --data /data --out /tmp/i2-1_smoke_results.csv | 2026-11-29 (America/Lima) | a2077b049168100c9218a8da3bfb213823c696f6 + cambios de I2-1 | Codex
+Criterio: reproducir 984/1000 con DirectClient sobre la fuente S.
+
+Salida completa (código 0):
+
+Procesados: 1000 en 6.38 s (6.4 ms por expediente, sin LLM)
+Coinciden con el ground truth: 984/1000 (98.4%)
+
+Matriz de confusión (filas = ground truth, columnas = decisión):
+decision                 APROBADO  OBSERVADO_INCONSISTENTE  RECHAZADO_DUPLICADO  RECHAZADO_NO_ELEGIBLE
+gt_decision
+APROBADO                      447                        0                    0                      0
+OBSERVADO_INCONSISTENTE         0                       50                    0                      0
+RECHAZADO_DUPLICADO            16                        0                   84                      0
+RECHAZADO_NO_ELEGIBLE           0                        0                    0                    403
+
+Aciertos por tipo de caso / tipo de duplicado:
+                              sum  count
+tipo_caso     tipo_duplicado
+duplicado     ambos_typo        1     17
+              apellido_typo    10     10
+              dni_typo         33     33
+              exacto           40     40
+inconsistente                  50     50
+limite                        150    150
+normal                        700    700
+
+Detalle en /tmp/i2-1_smoke_results.csv
+
+Verificación del contrato de error:
+$repo = (Get-Location).Path; docker run --rm --network none --env WELFARE_AUDIT_LOG=/tmp/i2-1-audit.jsonl --mount "type=bind,source=$repo/codigo/mcp_server.py,target=/app/mcp_server.py,readonly" --mount "type=bind,source=$repo/codigo/welfare_common.py,target=/app/welfare_common.py,readonly" --mount "type=bind,source=$repo/codigo/orchestrator/tools.py,target=/app/orchestrator/tools.py,readonly" scripts-experimentales-gesiti-app:latest python -B -W ignore::UserWarning -c "from orchestrator.tools import DirectClient; c=DirectClient(); rs=[c.query_padron('invalid'),c.check_subsidio('invalid'),c.get_stock('invalid'),c.reserve_stock(0,0,'invalid','invalid','invalid','invalid')]; assert all(set(r)=={'error','detalle'} for r in rs), rs; print('OK: las cuatro herramientas devuelven error y detalle')"
+
+Salida completa (código 0):
+OK: las cuatro herramientas devuelven error y detalle
+
+Resultado: cumple.
