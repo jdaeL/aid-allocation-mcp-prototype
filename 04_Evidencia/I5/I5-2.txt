@@ -1,0 +1,37 @@
+Verificación de la tabla de transparencia (PowerShell) | 2026-11-29 (America/Lima) | 605b56b376aa6e55c6635c364a8190bba49ce92c + borrador v5 de I5-2 | Codex
+
+@'
+from pathlib import Path
+import re
+from urllib.parse import unquote
+borrador = Path("01_Informe/en_trabajo/informe_gesiti_v5.md")
+v5 = borrador.read_text(encoding="utf-8")
+v4 = Path("01_Informe/2_NOV_informe_gesiti_v4_1.md").read_text(encoding="utf-8")
+datos = Path("DATOS.md").read_text(encoding="utf-8")
+a = "### 3.4 Conjunto de datos\n"
+b = "### 3.5 Variables y dimensiones\n"
+seccion = v5.split(a,1)[1].split(b,1)[0]
+assert v5.split("\n\n",1)[1].split(a,1)[0] == v4.split(a,1)[0]
+assert v5.split(b,1)[1] == v4.split(b,1)[1]
+canon = datos.split("## 2. Tabla de transparencia",1)[1].split("## 3.",1)[0]
+for fuente in ("S", "C"):
+    original = next(l for l in canon.splitlines() if l.startswith(f"| {fuente} |"))
+    nueva = next(l for l in seccion.splitlines() if l.startswith(f"| {fuente} |"))
+    assert re.search(r"1[.,]000", original) and "1.000" in nueva
+    assert ("generate_dataset.py" if fuente == "S" else "ENAHO 2025") in original and ("generate_dataset.py" if fuente == "S" else "ENAHO 2025") in nueva
+    assert "C1 a C4" in original and "C1 a C4" in nueva
+    assert ("V1 a V9" if fuente == "S" else "salvedades") in original
+    assert ("V1 a V9" if fuente == "S" else "salvedades") in nueva
+    print(f"{fuente}: origen, tamano e indicadores coinciden con DATOS.md")
+assert "| D (opcional) |" in seccion and "Fuera de las corridas de S y C" in seccion
+assert all((borrador.parent / unquote(u)).resolve().is_file() for u in re.findall(r"\]\(([^)]+)\)", seccion))
+print("Separacion S/C, condicion de D, referencias locales y preservacion del resto del v4.1 verificadas.")
+'@ | python -B -
+
+Criterio: tabla de la sección 3.4 coherente con DATOS.md.
+Salida completa (código 0):
+S: origen, tamano e indicadores coinciden con DATOS.md
+C: origen, tamano e indicadores coinciden con DATOS.md
+Separacion S/C, condicion de D, referencias locales y preservacion del resto del v4.1 verificadas.
+
+Resultado: cumple. Los componentes observados y sintéticos se contrastaron con la política y el mapeo de DATOS.md. El resto del texto base queda para la integración de I5.

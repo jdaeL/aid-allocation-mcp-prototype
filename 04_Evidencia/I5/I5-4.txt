@@ -1,0 +1,37 @@
+Verificación de las secciones de cierre del informe v5 (PowerShell) | 2026-11-29 (America/Lima) | 874be2d64f6bce52a5d65e7c092f556c1b71c5dd + redacción I5-4 | Codex
+
+$OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+@'
+import re
+from pathlib import Path
+p=Path("01_Informe/en_trabajo/informe_gesiti_v5.md")
+s=p.read_text(encoding="utf-8")
+def section(a,b):
+    return s.split(a,1)[1].split(b,1)[0].strip()
+for nombre, inicio, fin in (("Resumen","## RESUMEN\n","**Palabras clave:"),("Abstract","## ABSTRACT\n","**Keywords:")):
+    t=section(inicio,fin)
+    n=len(t.split())
+    assert 200<=n<=250
+    assert all(valor in t for valor in ("900","984","986","84","86"))
+    print(f"{nombre}: {n} palabras; cifras de ambas fuentes presentes.")
+disc=section("## 6. DISCUSIÓN\n","## 7. CONCLUSIONES\n")
+cons=section("## 7. CONCLUSIONES\n","## 8. TRABAJO FUTURO\n")
+decl=section("## 9. DECLARACIONES\n","## 10. REFERENCIAS")
+assert all(k in cons for k in ("OE1","OE2","OE3"))
+assert all(k in decl for k in ("9.1","9.2","9.3","9.4","9.5","9.6","[POR CONFIRMAR POR LOS AUTORES]"))
+assert "[POR DESARROLLAR" not in disc+cons
+assert "## MATRIZ DE CONSISTENCIA DEL PROYECTO" in s and "## FICHA DE VALIDACIÓN DEL PROTOTIPO" in s
+for enlace in re.findall(r"\]\((\.\./\.\./04_Evidencia/[^)]+)\)",s):
+    assert (p.parent/enlace).resolve().is_file()
+print("Discusion, conclusiones, declaraciones, matriz y ficha presentes; referencias locales validas.")
+'@ | python -B -
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+git diff --check
+
+Criterio: secciones 6, 7 y 9, resumen, matriz y ficha redactados.
+Salida completa (código 0):
+Resumen: 229 palabras; cifras de ambas fuentes presentes.
+Abstract: 215 palabras; cifras de ambas fuentes presentes.
+Discusion, conclusiones, declaraciones, matriz y ficha presentes; referencias locales validas.
+
+Resultado: redacción y trazabilidad verificadas. Las declaraciones que dependen de los autores se marcan para confirmación humana. La revisión cruzada queda en I5-7.

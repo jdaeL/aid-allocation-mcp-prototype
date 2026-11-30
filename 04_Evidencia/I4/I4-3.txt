@@ -1,0 +1,65 @@
+Verificación reproducible de I4-3 (PowerShell) | 2026-11-29 (America/Lima) | af6a4c220ec7c85a5dfa21e70087d36060b6f630 + generador de I4-3 | Codex
+
+$programa = @'
+import csv
+import re
+import subprocess
+import sys
+from importlib.metadata import version
+from pathlib import Path
+from analisis_descriptivo import proporcion
+from welfare_common import DECISIONES
+
+assert proporcion(0, 0) == "Sin casos (0/0)"
+assert "[0.00%, 3.62%]" in proporcion(0, 100)
+assert "[96.38%, 100.00%]" in proporcion(100, 100)
+print(f"SciPy {version('scipy')}; controles del intervalo exacto aprobados.")
+for fuente in ("S", "C"):
+    referencia = Path("/lotes") / fuente / "ground_truth.csv"
+    resultados = Path("/resultados") / f"results_{fuente}.csv"
+    salida = Path("/evidencia") / f"tablas_{fuente}.md"
+    subprocess.run([sys.executable, "-B", "analisis_descriptivo.py", "--fuente", fuente,
+                    "--results", str(resultados), "--ground-truth", str(referencia),
+                    "--out", str(salida)], check=True)
+    texto = salida.read_text(encoding="utf-8")
+    with referencia.open(encoding="utf-8", newline="") as f:
+        real = {r["exp_id"]: r["gt_decision"] for r in csv.DictReader(f)}
+    with resultados.open(encoding="utf-8", newline="") as f:
+        datos = list(csv.DictReader(f))
+    matrices = [list(map(int, re.findall(r"\d+", linea))) for linea in texto.splitlines()
+                if any(linea.startswith(f"| {decision} |") for decision in DECISIONES)]
+    assert len(matrices) == 8 and all(len(m) == 4 for m in matrices)
+    assert sum(map(sum, matrices[:4])) == sum(map(sum, matrices[4:])) == len(datos) == 1000
+    for offset, columna in ((0, "base_decision"), (4, "proto_decision")):
+        esperada = [[sum(real[r["exp_id"]] == a and r[columna] == b for r in datos)
+                     for b in DECISIONES] for a in DECISIONES]
+        assert matrices[offset:offset+4] == esperada
+    tabla = texto.split("## Tabla 5.4", 1)[1].split("## Matrices", 1)[0]
+    indicadores = [linea for linea in tabla.splitlines() if linea.startswith(("| C", "| Inconsistencias")) and "IC 95 %" in linea]
+    assert len(indicadores) == 5
+    print(f"{fuente}: ambas matrices coinciden celda por celda con los 1000 expedientes.")
+    for linea in indicadores:
+        print(linea)
+'@
+$repo = (Get-Location).Path
+$programa | docker run --rm -i --network none --mount "type=bind,source=$repo/codigo/analisis_descriptivo.py,target=/app/analisis_descriptivo.py,readonly" --mount "type=bind,source=$repo/codigo/welfare_common.py,target=/app/welfare_common.py,readonly" --mount "type=bind,source=$repo/codigo/data/I1-4,target=/lotes,readonly" --mount "type=bind,source=$repo/codigo/data/I4,target=/resultados,readonly" --mount "type=bind,source=$repo/04_Evidencia/I4,target=/evidencia" gesiti-i2-langgraph:local python -Bu -
+
+Criterio: tablas 5.1 y 5.4 en Markdown, intervalos exactos y matrices generadas para cada fuente.
+Salida completa (código 0):
+SciPy 1.17.1; controles del intervalo exacto aprobados.
+S: tablas 5.1 y 5.4, desglose de duplicados y dos matrices en /evidencia/tablas_S.md.
+S: ambas matrices coinciden celda por celda con los 1000 expedientes.
+| C1. Exactitud global | 900/1000 (90.00%; IC 95 % [87.97%, 91.79%]) | 984/1000 (98.40%; IC 95 % [97.41%, 99.08%]) |
+| C2. Sensibilidad de duplicidad | 50/100 (50.00%; IC 95 % [39.83%, 60.17%]) | 84/100 (84.00%; IC 95 % [75.32%, 90.57%]) |
+| C3. Tasa de exclusión errónea | 0/447 (0.00%; IC 95 % [0.00%, 0.82%]) | 0/447 (0.00%; IC 95 % [0.00%, 0.82%]) |
+| C4. Error en casos límite | 0/150 (0.00%; IC 95 % [0.00%, 2.43%]) | 0/150 (0.00%; IC 95 % [0.00%, 2.43%]) |
+| Inconsistencias señaladas | 0/50 (0.00%; IC 95 % [0.00%, 7.11%]) | 50/50 (100.00%; IC 95 % [92.89%, 100.00%]) |
+C: tablas 5.1 y 5.4, desglose de duplicados y dos matrices en /evidencia/tablas_C.md.
+C: ambas matrices coinciden celda por celda con los 1000 expedientes.
+| C1. Exactitud global | 900/1000 (90.00%; IC 95 % [87.97%, 91.79%]) | 986/1000 (98.60%; IC 95 % [97.66%, 99.23%]) |
+| C2. Sensibilidad de duplicidad | 50/100 (50.00%; IC 95 % [39.83%, 60.17%]) | 86/100 (86.00%; IC 95 % [77.63%, 92.13%]) |
+| C3. Tasa de exclusión errónea | 0/170 (0.00%; IC 95 % [0.00%, 2.15%]) | 0/170 (0.00%; IC 95 % [0.00%, 2.15%]) |
+| C4. Error en casos límite | 0/150 (0.00%; IC 95 % [0.00%, 2.43%]) | 0/150 (0.00%; IC 95 % [0.00%, 2.43%]) |
+| Inconsistencias señaladas | 0/50 (0.00%; IC 95 % [0.00%, 7.11%]) | 50/50 (100.00%; IC 95 % [92.89%, 100.00%]) |
+
+Resultado: cumple. Archivos 04_Evidencia/I4/tablas_S.md y tablas_C.md.

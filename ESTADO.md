@@ -1,6 +1,6 @@
 # ESTADO — Proyecto GESITI
 
-**Última actualización:** 29 de noviembre de 2026, Codex (I3-3) · **Fase técnica actual:** I3 (controles) · **Entrega:** lunes 7 de diciembre de 2026
+**Última actualización:** 29 de noviembre de 2026, Codex (I5-5) · **Fase técnica actual:** I5 (informe y diapositivas) · **Entrega:** lunes 7 de diciembre de 2026
 
 > Regla: una tarea solo pasa a «Verificado» con evidencia en `04_Evidencia/`.
 
@@ -22,6 +22,14 @@
 | I3-1: auditoría de PII con canarios | S: 0/31.684 tokens léxicos coincidentes; control positivo: 1 detectado; `pii.json` generado | [I3-1.txt](04_Evidencia/I3/I3-1.txt) |
 | I3-2: línea base D-7 por identificador exacto | 1.000 decisiones con cobertura completa y cotejo exacto comprobado en cada fuente | [I3-2.txt](04_Evidencia/I3/I3-2.txt) |
 | I3-3: ejecutor por lote | CSV con contrato y 1.000 identificadores únicos comprobados por fuente; auditoría opcional integrada | [I3-3.txt](04_Evidencia/I3/I3-3.txt) |
+| I4-1: corrida sobre S | CSV verificado; línea base 900/1000, prototipo 984/1000; 0/31.684 tokens coinciden con canarios | [I4-1.txt](04_Evidencia/I4/I4-1.txt) |
+| I4-2: corrida sobre C | CSV verificado; línea base 900/1000, prototipo 986/1000; 0/26.662 tokens coinciden con canarios | [I4-2.txt](04_Evidencia/I4/I4-2.txt) |
+| I4-3: análisis descriptivo | Tablas 5.1 y 5.4 con intervalos exactos; dos matrices verificadas por fuente | [I4-3.txt](04_Evidencia/I4/I4-3.txt), [S](04_Evidencia/I4/tablas_S.md), [C](04_Evidencia/I4/tablas_C.md) |
+| I5-1: aportes por carril | Cinco borradores en `01_Informe/en_trabajo/` con referencias verificadas; revisión pendiente | [I5-1.txt](04_Evidencia/I5/I5-1.txt) |
+| I5-2: tabla de transparencia | Sección 3.4 del borrador v5 verificada contra `DATOS.md` | [I5-2.txt](04_Evidencia/I5/I5-2.txt) |
+| I5-3: integrar resultados en v5 | Tablas y medidas por fuente contrastadas; pendientes de V5, V8, V9 y hardware declarados | [I5-3.txt](04_Evidencia/I5/I5-3.txt) |
+| I5-4: secciones de cierre | Resumen y abstract, discusión, conclusiones, borrador de declaraciones, matriz y ficha redactados; confirmaciones de autoría pendientes | [I5-4.txt](04_Evidencia/I5/I5-4.txt) |
+| I5-5: vía A como trabajo futuro | Alcance, trabajo futuro y ética coherentes con AD-02 | [I5-5.txt](04_Evidencia/I5/I5-5.txt) |
 
 ## Resultados previos reportados (2 de noviembre de 2026, Docker en Windows)
 | Qué | Resultado | Evidencia |
@@ -39,16 +47,16 @@
 | I0-1: paquete de traspaso (estos archivos) | L5 | Generado; falta alinear el índice con la carpeta actual |
 
 ## Pendiente (no existe todavía)
-Modelo real (opcional) · corridas de I4 por fuente con auditoría de PII · análisis descriptivo · informe v5 · diapositivas.
+Modelo real (opcional) · informe v5 · diapositivas.
 
 ## Hallazgos por confirmar
 - El único duplicado «ambos con error» que se detectó (EXP-0563) tenía el `hash_alt` coincidente: hipótesis, la función `typo_apellido` a veces sustituye una letra por la misma. Si se confirma, el techo real de detección es algo mayor que 0.83.
-- Versión exacta del SDK de MCP en Docker: registrar con `pip freeze` (la rama es 2.x).
+- Versión exacta del SDK de MCP en Docker: registrar con `pip freeze` (la rama es 2.x). Las corridas de I4 y la reproducción de G2 usaron MCP 2.3.0; falta fijarla en `requirements.txt` (D-8).
 
 ## Puertas de control
 | Puerta | Fin de | Condición | Estado |
 | :--- | :--- | :--- | :--- |
 | G0 | Lun 30 nov | 5/5 verificaron el ambiente; ENAHO descargada; prueba de lectura del traspaso OK | Pendiente de reportes de ambiente; descarga y prueba de lectura verificadas |
 | G1 | Mié 2 dic | Perfiles C y cliente MCP listos; F1 cerrada | Perfiles C y cliente MCP verificados; [especificación F1](02_Plan/especificacion_F1_gesiti.md) registrada y pendiente de revisión cruzada |
-| G2 | Vie 4 dic | Código congelado; PII corrida; resultados preliminares de S y C | Pendiente |
+| G2 | Vie 4 dic | Código congelado; PII corrida; resultados preliminares de S y C | Corridas y auditorías de S y C con el commit `4110198`; S reproducida en un segundo equipo ([G2-1](04_Evidencia/G2/G2-1_reproduccion_S_piero.txt)); [registro del congelamiento](04_Evidencia/G2/G2-2_registro_congelamiento.md) con la conformidad de Piero; pendiente la de Paolo |
 | G3 | Dom 6 dic | Informe v5 completo | Pendiente |
