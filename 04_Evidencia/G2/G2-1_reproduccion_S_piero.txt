@@ -1,0 +1,35 @@
+docker compose run --rm -e LANGSMITH_TRACING=false app python -B -W ignore::UserWarning run_batch.py --fuente S --data /data --client stdio --tol-ingreso 0.10 --out /data/G2_piero --pii-dir /data/G2_piero/pii/S | 2026-11-29 (America/Lima) | 31e9f8d455ff8c373bb74d230c51a92b3a82a295 (código idéntico a 411019885c6b0a1164636249febd77e7c2f533d3) | Piero Mejía (ejecutado con Claude Code)
+
+Objetivo: reproducir en un segundo equipo la corrida de I4-1 con el código que se congela en G2.
+Entorno: Windows 11 · Docker 29.5.3 · Docker Compose 5.1.4 · imagen codigo-app construida desde codigo/ con `docker compose build`.
+Datos: lote S generado en este equipo con los pasos de ENTORNO.md (ver 04_Evidencia/I0/I0-2_piero.txt en fase/I0-terreno), con las claves de desarrollo de codigo/.env.example. Por eso los hashes de entrada y del CSV difieren de I4-1; las decisiones no dependen de las claves.
+Se omiten solo los avisos de creación de contenedores que Docker escribe en stderr.
+
+==============================================================================
+Versiones dentro del contenedor
+$ docker compose run --rm -e LANGSMITH_TRACING=false app python -c "<imprime versiones>"
+------------------------------------------------------------------------------
+Python 3.11.18 | MCP 2.3.0 | LangGraph 1.2.24 | pydantic 2.14.2
+
+==============================================================================
+Corrida S por cliente stdio
+------------------------------------------------------------------------------
+Auditoría de PII: {"tokens_pii": 0, "tokens_total": 31684}
+S: 1000 expedientes; salida en /data/G2_piero/results_S.csv
+Discrepancias modelo/guardarraíl: 0
+codigo de salida: 0
+welfare.db SHA-256 antes:   17af36fe499d4bda50b23a022782cf43635a4ca1d7f9948a843ab32ba9e0a326
+welfare.db SHA-256 después: igual (la corrida no modificó la base original)
+
+==============================================================================
+Comparación con ground_truth.csv (script local que lee results_S.csv y ground_truth.csv)
+------------------------------------------------------------------------------
+columnas: ['exp_id', 't_base_s', 'base_decision', 't_proto_s', 'proto_decision']
+filas: 1000 | exp_id únicos: 1000 | cubre ground truth: True
+base_decision: 900/1000; {"APROBADO": 525, "RECHAZADO_DUPLICADO": 50, "RECHAZADO_NO_ELEGIBLE": 425}
+proto_decision: 984/1000; {"APROBADO": 463, "OBSERVADO_INCONSISTENTE": 50, "RECHAZADO_DUPLICADO": 84, "RECHAZADO_NO_ELEGIBLE": 403}
+ERROR en proto: 0
+results_S.csv SHA-256: 5e79a9473b2e91b2e9c5c5ca7df5fb9d3f63255717710f9011b18bc1f9538626
+
+Resultado: cumple. Mismas versiones que I4-1; mismas coincidencias y la misma distribución de decisiones en la línea base y el prototipo; 0 ERROR; 0 discrepancias; misma auditoría de PII (0/31.684). El hash del CSV difiere por los tiempos y por las claves del lote.
+No reproducido: la fuente C, porque requiere los datos de la ENAHO, que no están en el repositorio.

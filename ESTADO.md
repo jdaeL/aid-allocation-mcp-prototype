@@ -51,12 +51,12 @@ Modelo real (opcional) · informe v5 · diapositivas.
 
 ## Hallazgos por confirmar
 - El único duplicado «ambos con error» que se detectó (EXP-0563) tenía el `hash_alt` coincidente: hipótesis, la función `typo_apellido` a veces sustituye una letra por la misma. Si se confirma, el techo real de detección es algo mayor que 0.83.
-- Versión exacta del SDK de MCP en Docker: registrar con `pip freeze` (la rama es 2.x).
+- Versión exacta del SDK de MCP en Docker: registrar con `pip freeze` (la rama es 2.x). Las corridas de I4 y la reproducción de G2 usaron MCP 2.3.0; falta fijarla en `requirements.txt` (D-8).
 
 ## Puertas de control
 | Puerta | Fin de | Condición | Estado |
 | :--- | :--- | :--- | :--- |
 | G0 | Lun 30 nov | 5/5 verificaron el ambiente; ENAHO descargada; prueba de lectura del traspaso OK | Pendiente de reportes de ambiente; descarga y prueba de lectura verificadas |
 | G1 | Mié 2 dic | Perfiles C y cliente MCP listos; F1 cerrada | Perfiles C y cliente MCP verificados; [especificación F1](02_Plan/especificacion_F1_gesiti.md) registrada y pendiente de revisión cruzada |
-| G2 | Vie 4 dic | Código congelado; PII corrida; resultados preliminares de S y C | Corridas y auditorías verificadas con el mismo commit; pendiente registrar el congelamiento del equipo |
+| G2 | Vie 4 dic | Código congelado; PII corrida; resultados preliminares de S y C | Corridas y auditorías de S y C con el commit `4110198`; S reproducida en un segundo equipo ([G2-1](04_Evidencia/G2/G2-1_reproduccion_S_piero.txt)); [registro del congelamiento](04_Evidencia/G2/G2-2_registro_congelamiento.md) con la conformidad de Piero; pendiente la de Paolo |
 | G3 | Dom 6 dic | Informe v5 completo | Pendiente |
