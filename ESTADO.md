@@ -1,6 +1,6 @@
 # ESTADO — Proyecto GESITI
 
-**Última actualización:** 29 de noviembre de 2026, Codex (I4-3) · **Fase técnica actual:** I4 (corridas y resultados) · **Entrega:** lunes 7 de diciembre de 2026
+**Última actualización:** 29 de noviembre de 2026, Codex (I5-1) · **Fase técnica actual:** I5 (informe y diapositivas) · **Entrega:** lunes 7 de diciembre de 2026
 
 > Regla: una tarea solo pasa a «Verificado» con evidencia en `04_Evidencia/`.
 
@@ -25,6 +25,7 @@
 | I4-1: corrida sobre S | CSV verificado; línea base 900/1000, prototipo 984/1000; 0/31.684 tokens coinciden con canarios | [I4-1.txt](04_Evidencia/I4/I4-1.txt) |
 | I4-2: corrida sobre C | CSV verificado; línea base 900/1000, prototipo 986/1000; 0/26.662 tokens coinciden con canarios | [I4-2.txt](04_Evidencia/I4/I4-2.txt) |
 | I4-3: análisis descriptivo | Tablas 5.1 y 5.4 con intervalos exactos; dos matrices verificadas por fuente | [I4-3.txt](04_Evidencia/I4/I4-3.txt), [S](04_Evidencia/I4/tablas_S.md), [C](04_Evidencia/I4/tablas_C.md) |
+| I5-1: aportes por carril | Cinco borradores en `01_Informe/en_trabajo/` con referencias verificadas; revisión pendiente | [I5-1.txt](04_Evidencia/I5/I5-1.txt) |
 
 ## Resultados previos reportados (2 de noviembre de 2026, Docker en Windows)
 | Qué | Resultado | Evidencia |

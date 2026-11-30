@@ -1,0 +1,29 @@
+Verificación de los aportes I5-1 (PowerShell) | 2026-11-29 (America/Lima) | 779fb9adee2e412ae627e1af8333d5c32aea8bce + borradores de I5-1 | Codex
+
+@'
+from pathlib import Path
+import re
+from urllib.parse import unquote
+raiz = Path("01_Informe/en_trabajo")
+esperados = {"L1_datos.md", "L2_orquestacion.md", "L3_mcp_y_privacidad.md", "L4_resultados.md", "L5_integracion.md"}
+assert esperados <= {p.name for p in raiz.glob("*.md")}
+for nombre in sorted(esperados):
+    archivo = raiz / nombre
+    texto = archivo.read_text(encoding="utf-8")
+    referencias = re.findall(r"\]\(([^)]+)\)", texto)
+    assert texto.startswith("# ") and "[BORRADOR]" in texto and referencias
+    assert all((archivo.parent / unquote(link)).resolve().is_file() for link in referencias)
+    print(nombre, len(referencias), "referencias locales validas")
+print("I5-1: cinco aportes por carril listos para revision e integracion.")
+'@ | python -B -
+
+Criterio: archivo por sección en 01_Informe/en_trabajo/.
+Salida completa (código 0):
+L1_datos.md 5 referencias locales validas
+L2_orquestacion.md 2 referencias locales validas
+L3_mcp_y_privacidad.md 5 referencias locales validas
+L4_resultados.md 5 referencias locales validas
+L5_integracion.md 7 referencias locales validas
+I5-1: cinco aportes por carril listos para revision e integracion.
+
+Resultado: cumple el criterio de archivos. Los textos son borradores preparados como apoyo; la revisión cruzada y el ensayo corresponden a I5-7.
