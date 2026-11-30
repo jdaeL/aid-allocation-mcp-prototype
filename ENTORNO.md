@@ -20,6 +20,10 @@ docker compose run --rm app python generate_dataset.py --n 1000 --n-dup 100 --se
 docker compose run --rm app pytest -q test_mcp_zones.py
 docker compose run --rm app python run_smoke.py --data /data
 docker compose run --rm app python run_graph.py --llm mock --client stdio --data /data/I1-4/S
+docker compose run --rm app python run_graph.py --llm mock --client stdio --data /data/I1-4/S --pii-dir /data/I3-1/S
+docker compose run --rm app python -m baseline.run_baseline --data /data/I1-4/S --out /data/base_results_S.csv
+docker compose run --rm app python run_batch.py --fuente S --data /data/I1-4/S --client stdio --out /data/I4 --pii-dir /data/I4/pii/S
+docker compose run --rm app python run_batch.py --fuente C --data /data/I1-4/C --client stdio --out /data/I4 --pii-dir /data/I4/pii/C
 docker compose run --rm app python demo_bitacora.py --data /data
 ```
 

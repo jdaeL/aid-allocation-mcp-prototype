@@ -1,0 +1,62 @@
+Verificación reproducible de I3-3 (PowerShell) | 2026-11-29 (America/Lima) | b8801324fb9e71ed9aff476f0ad946811f149f66 + cambios de I3-3 | Codex
+
+$programa = @'
+import csv
+import hashlib
+import json
+import math
+import subprocess
+import sys
+from pathlib import Path
+from run_batch import COLUMNAS, combinar
+from welfare_common import DECISIONES
+
+for fuente in ("S", "C"):
+    lote = Path("/data") / fuente
+    salida = Path("/outputs/I3-3")
+    manifiesto = json.loads((lote / "dataset_manifest.json").read_text(encoding="utf-8"))
+    subprocess.run([sys.executable, "-B", "-W", "ignore::UserWarning", "run_batch.py",
+        "--fuente", fuente, "--data", str(lote), "--out", str(salida), "--client", "stdio",
+        "--pii-dir", str(salida / "pii" / fuente)], check=True)
+    with (salida / f"results_{fuente}.csv").open(encoding="utf-8", newline="") as archivo:
+        lector = csv.DictReader(archivo)
+        assert lector.fieldnames == list(COLUMNAS)
+        filas = list(lector)
+    with (lote / "ground_truth.csv").open(encoding="utf-8", newline="") as archivo:
+        referencia = {r["exp_id"]: r["gt_decision"] for r in csv.DictReader(archivo)}
+    assert len(filas) == len({r["exp_id"] for r in filas}) == 1000
+    assert {r["exp_id"] for r in filas} == referencia.keys()
+    assert all(r[c] in DECISIONES for r in filas for c in ("base_decision", "proto_decision"))
+    assert all(math.isfinite(float(r[c])) and float(r[c]) >= 0 for r in filas for c in ("t_base_s", "t_proto_s"))
+    aciertos = sum(r["proto_decision"] == referencia[r["exp_id"]] for r in filas)
+    if fuente == "S":
+        assert aciertos == 984
+    assert hashlib.sha256((lote / "welfare.db").read_bytes()).hexdigest() == manifiesto["archivos_sha256"]["welfare.db"]
+    print(f"{fuente}: contrato e IDs verificados; SQLite intacta; coincidencias del prototipo: {aciertos}/1000.")
+
+base = {"exp_id": "EXP-0001", "t_base_s": 0.01, "base_decision": "APROBADO"}
+proto = {"exp_id": "EXP-0001", "t_s": 0.02, "decision": "APROBADO"}
+for prototipo in ([], [proto, proto], [dict(proto, decision="ERROR")], [dict(proto, t_s=float("nan"))]):
+    try:
+        combinar([base], prototipo, 1)
+    except ValueError:
+        continue
+    raise AssertionError("Se aceptaron resultados incompletos o invalidos")
+print("Control: se rechazan IDs faltantes o duplicados, decisiones invalidas y tiempos no finitos.")
+'@
+$repo = (Get-Location).Path
+$programa | docker run --rm -i --network none --env LANGSMITH_TRACING=false --mount "type=bind,source=$repo/codigo/orchestrator,target=/app/orchestrator,readonly" --mount "type=bind,source=$repo/codigo/baseline,target=/app/baseline,readonly" --mount "type=bind,source=$repo/codigo/run_graph.py,target=/app/run_graph.py,readonly" --mount "type=bind,source=$repo/codigo/run_batch.py,target=/app/run_batch.py,readonly" --mount "type=bind,source=$repo/codigo/welfare_common.py,target=/app/welfare_common.py,readonly" --mount "type=bind,source=$repo/codigo/mcp_server.py,target=/app/mcp_server.py,readonly" --mount "type=bind,source=$repo/codigo/data/I1-4,target=/data,readonly" --mount "type=bind,source=$repo/codigo/data,target=/outputs" gesiti-i2-langgraph:local python -Bu -
+
+Criterio: columnas del contrato y todos los exp_id presentes, con una fila por expediente.
+Salida completa (código 0):
+Auditoría de PII: {"tokens_pii": 0, "tokens_total": 31684}
+S: 1000 expedientes; salida en /outputs/I3-3/results_S.csv
+Discrepancias modelo/guardarraíl: 0
+S: contrato e IDs verificados; SQLite intacta; coincidencias del prototipo: 984/1000.
+Auditoría de PII: {"tokens_pii": 0, "tokens_total": 26662}
+C: 1000 expedientes; salida en /outputs/I3-3/results_C.csv
+Discrepancias modelo/guardarraíl: 0
+C: contrato e IDs verificados; SQLite intacta; coincidencias del prototipo: 986/1000.
+Control: se rechazan IDs faltantes o duplicados, decisiones invalidas y tiempos no finitos.
+
+Resultado: cumple en S y C por separado. Archivos de verificación en codigo/data/I3-3/; las corridas de I4 tienen su propio registro de evidencia.

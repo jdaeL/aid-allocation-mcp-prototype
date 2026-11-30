@@ -1,6 +1,6 @@
 # ESTADO — Proyecto GESITI
 
-**Última actualización:** 29 de noviembre de 2026, Codex (I2-5) · **Fase técnica actual:** I2 (núcleo) · **Entrega:** lunes 7 de diciembre de 2026
+**Última actualización:** 29 de noviembre de 2026, Codex (I3-3) · **Fase técnica actual:** I3 (controles) · **Entrega:** lunes 7 de diciembre de 2026
 
 > Regla: una tarea solo pasa a «Verificado» con evidencia en `04_Evidencia/`.
 
@@ -19,6 +19,9 @@
 | I2-3: grafo LangGraph, Supervisor y guardarraíl | 984/1000 coincidencias en S, 0 discrepancias modelo/guardarraíl y 35 pruebas aprobadas | [I2-3.txt](04_Evidencia/I2/I2-3.txt) |
 | I2-4: prueba del guardarraíl con desacuerdo deliberado | 4/4 discrepancias registradas; se preservaron las decisiones y la autorización deterministas | [I2-4.txt](04_Evidencia/I2/I2-4.txt) |
 | I2-5: cliente MCP por stdio | 984/1000 en S, 0 discrepancias y paridad por expediente con el cliente directo | [I2-5.txt](04_Evidencia/I2/I2-5.txt) |
+| I3-1: auditoría de PII con canarios | S: 0/31.684 tokens léxicos coincidentes; control positivo: 1 detectado; `pii.json` generado | [I3-1.txt](04_Evidencia/I3/I3-1.txt) |
+| I3-2: línea base D-7 por identificador exacto | 1.000 decisiones con cobertura completa y cotejo exacto comprobado en cada fuente | [I3-2.txt](04_Evidencia/I3/I3-2.txt) |
+| I3-3: ejecutor por lote | CSV con contrato y 1.000 identificadores únicos comprobados por fuente; auditoría opcional integrada | [I3-3.txt](04_Evidencia/I3/I3-3.txt) |
 
 ## Resultados previos reportados (2 de noviembre de 2026, Docker en Windows)
 | Qué | Resultado | Evidencia |
@@ -36,7 +39,7 @@
 | I0-1: paquete de traspaso (estos archivos) | L5 | Generado; falta alinear el índice con la carpeta actual |
 
 ## Pendiente (no existe todavía)
-Modelo real (opcional) · auditoría de PII · línea base · `run_batch.py` · análisis descriptivo · informe v5 · diapositivas.
+Modelo real (opcional) · corridas de I4 por fuente con auditoría de PII · análisis descriptivo · informe v5 · diapositivas.
 
 ## Hallazgos por confirmar
 - El único duplicado «ambos con error» que se detectó (EXP-0563) tenía el `hash_alt` coincidente: hipótesis, la función `typo_apellido` a veces sustituye una letra por la misma. Si se confirma, el techo real de detección es algo mayor que 0.83.
