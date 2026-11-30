@@ -1,4 +1,4 @@
-> [BORRADOR] Informe v5 en integración. Las secciones 3.4 y 5 incorporan las fuentes y los resultados. La integración editorial y las declaraciones siguen en revisión.
+> [BORRADOR] Informe v5 en integración. Las secciones de datos, resultados y cierre están integradas. La revisión cruzada y la confirmación de declaraciones siguen pendientes.
 
 # UNIVERSIDAD NACIONAL DE SAN AGUSTÍN DE AREQUIPA
 
@@ -26,18 +26,18 @@
 
 | Parte | Estado | Qué falta | Responsable propuesto |
 | --- | --- | --- | --- |
-| Resumen / Abstract | **Borrador condicionado** | Completar con resultados reales tras F7 | Joe |
+| Resumen / Abstract | Integrados con las corridas verificadas | Revisión editorial cruzada | Joe |
 | 1. Introducción | Completa en el nuevo alcance | Respaldar o eliminar las cifras de 1.3 \[PENDIENTE-FUENTE] | Santiago, Joe |
 | 2. Estado del arte | **Parcial** | Búsqueda sistemática (Scopus, IEEE Xplore, ACM), PRISMA y marcas «\[verificar]» | Santiago |
 | 3. Metodología | Completa en diseño; entorno Docker y prueba de humo añadidos | 3.9 depende de la fase F0 (modelo y runtime); ratificar mezcla de duplicados (D-3) | Santiago, Paolo |
 | 4. Propuesta y prototipo | Completa en diseño; servidor MCP **verificado** (19/19) | Cliente MCP por stdio (F2) y grafo (F3); actualizar 4.6, 4.7 y 4.9 | Piero, Gabriel |
 | 5. Resultados y validación funcional | Corridas S y C integradas | Completar las mediciones declaradas en 5.2 y 5.3 | Paolo |
-| 6. Discusión | **Por desarrollar** | Redactar con resultados; 6.4 ya tiene borrador | Joe, Santiago |
-| 7. Conclusiones | Esqueleto condicional | Confirmar cada conclusión contra su criterio de aceptación | Joe |
+| 6. Discusión | Redactada con resultados y fuentes | Revisión cruzada | Joe, Santiago |
+| 7. Conclusiones | Redactadas por objetivo | Revisión cruzada | Joe |
 | 8. Trabajo futuro | Completa (núcleo) | Priorizar con el docente | Equipo |
-| 9. Declaraciones | Esqueleto | Completar y confirmar política de uso de IA del curso | Joe |
+| 9. Declaraciones | Datos, ética y uso de IA redactados | Confirmación de los autores | Joe |
 | 10. Referencias | Parcial | Marcas «\[verificar]» | Santiago |
-| Matriz y ficha | Reescritas | Actualizar con resultados | Joe, Paolo |
+| Matriz y ficha | Resultados y evidencia vinculados | Revisión cruzada | Joe, Paolo |
 | Diapositivas (MODO 3) | Pendiente | Generar sobre esta versión | Todos |
 
 ## ÍNDICE
@@ -180,13 +180,17 @@
 
 ## RESUMEN
 
-La gestión de programas de asistencia social enfrenta cuellos de botella asociados a la fragmentación de padrones, la verificación manual de expedientes y el riesgo de duplicidad en la entrega de beneficios. Este trabajo, enmarcado en *Design Science Research*, diseña e implementa un prototipo de arquitectura multiagente orquestada con LangGraph que accede a fuentes de datos locales mediante servidores *Model Context Protocol* (MCP), bajo el principio de mínimo privilegio y con anonimización perimetral de información personal identificable (PII). Tres agentes especializados (clasificación socioeconómica, auditoría de duplicidad y asignación logística) operan bajo un Supervisor determinista que contrasta las salidas del modelo de lenguaje local con reglas verificables. Las herramientas MCP se dividen en una zona de consulta de solo lectura y una zona transaccional con aislamiento ACID, idempotencia y doble confirmación. La validación es funcional: sobre 1,000 expedientes sintéticos se verifican propiedades de diseño (ausencia de escrituras desde la zona de consulta, idempotencia, integridad del inventario bajo concurrencia, ausencia de PII en los *prompts* y trazabilidad firmada), se describe el comportamiento operativo del prototipo y se caracteriza la problemática mediante indicadores de una línea base de reglas con cotejo exacto. **\[BORRADOR: completar con los resultados de las corridas F6 y F7, sin cifras hasta entonces.]** La comparación inferencial con una línea base humana y con datos reales se plantea como trabajo futuro. Los resultados se limitan a datos sintéticos y no se extrapolan a padrones reales.
+Los programas de asistencia social requieren verificar elegibilidad, detectar apoyos duplicados y asignar recursos con trazabilidad. Este estudio, enmarcado en investigación en ciencias del diseño, desarrolló y validó funcionalmente un prototipo multiagente con LangGraph, acceso local por Model Context Protocol (MCP) y un Supervisor determinista que controla el dictamen y autoriza las reservas. Se evaluaron por separado dos lotes de mil expedientes: S, íntegramente sintético, y C, construido con perfiles socioeconómicos de hogares de la ENAHO 2025 e identidades y casos de prueba sintéticos. Se caracterizó el cotejo exacto por identificador mediante una línea base de reglas y se contrastaron descriptivamente ambos flujos con sus decisiones de referencia.
+
+La línea base coincidió con 900 decisiones de cada lote, frente a 984 en S y 986 en C para el prototipo. La línea base detectó 50 de 100 duplicados en cada fuente. El prototipo detectó 84 en S y 86 en C e identificó las 50 inconsistencias inyectadas de cada lote. La auditoría no encontró coincidencias con canarios en las entradas registradas y detectó el canario del control positivo. En una prueba de desacuerdo deliberado, el Supervisor conservó las decisiones deterministas. Los resultados respaldan la integración y la verificación de los controles en los lotes evaluados. La referencia comparte el baremo con el prototipo y la configuración usa un modelo simulado, lo que delimita las conclusiones a la validación funcional.
 
 **Palabras clave:** agentes autónomos de IA, Model Context Protocol, asistencia social, focalización de beneficiarios, privacidad de datos, orquestación multiagente.
 
 ## ABSTRACT
 
-Social assistance programs face operational bottlenecks caused by fragmented registries, manual case verification, and the risk of duplicate benefit delivery. Following a Design Science Research approach, this paper designs and implements a prototype of a multi-agent architecture orchestrated with LangGraph that reaches local data sources through Model Context Protocol (MCP) servers, enforcing least privilege and perimeter anonymization of personally identifiable information (PII). Three specialized agents (socioeconomic triage, duplicate audit, and logistics allocation) run under a deterministic Supervisor that cross-checks the output of a locally served language model against verifiable rules. MCP tools are split into a strictly read-only query zone and a transactional zone with ACID isolation, idempotency, and double confirmation. Validation is functional: over 1,000 synthetic case files we verify design properties (no writes from the query zone, idempotency, inventory integrity under concurrency, absence of PII in prompts, and signed traceability), describe the prototype’s operational behavior, and characterize the problem through indicators from an exact-match rule-based baseline. **\[DRAFT: complete with the results of runs F6 and F7; no figures until then.]** Inferential comparison against a human baseline and real data is left as future work. Results are limited to synthetic data and are not extrapolated to real registries.
+Social assistance programs must verify eligibility, detect duplicate benefits, and allocate resources with traceability. This design science research study developed and functionally validated a multi-agent prototype built with LangGraph, local access through the Model Context Protocol (MCP), and a deterministic supervisor that controls decisions and authorizes reservations. Two batches of one thousand cases were evaluated separately. Source S was entirely synthetic. Source C combined socioeconomic profiles from Peru’s 2025 National Household Survey with synthetic identities and test cases. A rule-based baseline characterized exact identifier matching, and descriptive comparisons evaluated both workflows against each batch’s reference decisions.
+
+The baseline matched 900 reference decisions in each batch, while the prototype matched 984 in S and 986 in C. The baseline detected 50 of 100 injected duplicates in each source. The prototype detected 84 in S and 86 in C, and identified all 50 injected inconsistencies in each batch. The audit found no matches to known canaries in the recorded inputs and detected the deliberately inserted positive-control canary. In a deliberate disagreement test, the supervisor preserved the deterministic decisions. These results support the integration and functional verification of the controls under the tested conditions. The reference decisions share the prototype’s scoring rules, and the evaluated configuration uses a simulated model. These constraints limit the conclusions to functional validation.
 
 **Keywords:** autonomous AI agents, Model Context Protocol, social assistance, welfare targeting, data privacy, multi-agent orchestration.
 
@@ -353,7 +357,7 @@ Simulación controlada de un Sistema Municipal de Asistencia Social de Emergenci
 
 ### 3.4 Conjunto de datos
 
-El estudio utiliza dos fuentes y reporta sus resultados por separado. La unidad de análisis es el expediente de un hogar. La fuente S se genera íntegramente por simulación. La fuente C combina perfiles socioeconómicos de hogares de la ENAHO 2025 con identidades, historiales del prototipo y casos de prueba sintéticos. [Procedencia y política de datos](../../DATOS.md) · [Generación de los lotes](../../04_Evidencia/I1/I1-4.txt)
+El estudio utiliza dos fuentes y reporta sus resultados por separado. La unidad de análisis es el expediente de un hogar. La fuente S se genera íntegramente por simulación. La fuente C combina perfiles socioeconómicos de hogares de la ENAHO 2025 [27], [28] con identidades, historiales del prototipo y casos de prueba sintéticos. [Procedencia y política de datos](../../DATOS.md) · [Generación de los lotes](../../04_Evidencia/I1/I1-4.txt)
 
 | Fuente | Expedientes por lote | Origen | Componente observado | Componente sintético | Indicadores previstos |
 | :--- | ---: | :--- | :--- | :--- | :--- |
@@ -744,22 +748,39 @@ El protocolo inferencial completo (prueba $t$ pareada, McNemar, binomial exacta,
 
 ## 6. DISCUSIÓN
 
-**\[POR DESARROLLAR tras F7.]** Estructura prevista:
+### 6.1 Alcance de la verificación
 
-- **6.1 Lectura de la verificación de propiedades.** Qué garantiza y qué no cada prueba de 5.2; qué significa un resultado de cero en V4.
-- **6.2 Lo que revela la línea base.** Qué modos de falla de un cotejo exacto muestran C2 y C3 y cómo cambian con el tipo de duplicado.
-- **6.3 Papel del modelo de lenguaje.** Qué aportó y en qué falló, a partir de V7, V8 y V9; si el guardarraíl evitó decisiones erróneas.
-- **6.4 Implicaciones para la gobernanza de agentes con herramientas.** *(Borrador ya redactable.)* Hou et al. señalan que la especificación de MCP ofrece capacidades limitadas de registro y auditoría y que la autorización en entornos multi-inquilino es débil \[9]. El prototipo responde con una bitácora firmada de cada llamada y con la separación de herramientas por zona de privilegio, con revalidación independiente en el servidor. Los marcos de gobernanza de agentes \[6] y las propuestas de seguridad por capas \[10], \[11] respaldan esas decisiones; este trabajo solo comprueba que funcionan en un prototipo sobre datos sintéticos.
-- **6.5 Limitaciones.** Las de 1.11 y 5.5.
+Los resultados respaldan el funcionamiento integrado de un flujo que consulta el padrón, contrasta el expediente, decide la elegibilidad y reserva inventario bajo control del Supervisor. El transporte MCP por `stdio` reprodujo, expediente por expediente, las decisiones de la ruta directa sobre S. Esto verifica la compatibilidad entre ambos clientes en el lote de integración. Las corridas finales completaron ambos lotes por `stdio`. En el servidor, las pruebas de solo lectura, idempotencia y concurrencia verificaron comportamientos concretos del prototipo. La prueba de concurrencia corresponde al uso de hilos y SQLite local, de modo que la evidencia de integridad se circunscribe a ese entorno. [Comparación de clientes](../../04_Evidencia/I2/I2-5.txt) · [Pruebas de servidor](../../04_Evidencia/I2/I2-3.txt) · [Corridas S y C](../../04_Evidencia/I4/I4-3.txt)
+
+La auditoría de privacidad verificó coincidencias con canarios conocidos en el contexto estructurado del modelo simulado y los argumentos de herramientas. Una corrida de control recuperó el canario inyectado, mientras que las corridas normales registraron cero coincidencias en las dos fuentes. Los límites superiores de la sección 5.2 expresan la resolución de esa medición sobre tokens léxicos. La cobertura se restringe al corpus y a los puntos registrados. El riesgo de reidentificación a partir de combinaciones de atributos y la completitud de firmas por lote requieren mediciones adicionales. [Control positivo](../../04_Evidencia/I3/I3-1.txt) · [Mediciones operativas](../../04_Evidencia/I5/mediciones_operativas.txt)
+
+### 6.2 Qué revela el cotejo exacto
+
+La línea base identifica los duplicados cuya clave principal se conserva. Detectó los casos exactos y los casos con error solo en el apellido, mientras que los errores de DNI impidieron el cotejo de la clave principal. El prototipo consultó también la clave alternativa y recuperó los casos con error solo en el DNI. El punto de falla restante se concentró en las variaciones combinadas de DNI y apellido. Dentro de esa categoría, el prototipo detectó uno de 17 casos en S y tres de 17 en C. La detección depende de las claves que efectivamente coincidan después de las alteraciones. Una etiqueta de error combinado por sí sola resulta insuficiente para atribuir la falla específica a una transformación. [Desgloses y matrices de S](../../04_Evidencia/I4/tablas_S.md) · [Desgloses y matrices de C](../../04_Evidencia/I4/tablas_C.md)
+
+La línea base no señaló las inconsistencias inyectadas porque usa el perfil declarado para calcular el baremo y limita el cruce al historial de subsidios. El prototipo añadió la comparación contra el perfil registrado y observó las 50 inconsistencias en cada lote. La exactitud global reúne estos desacuerdos y los duplicados omitidos. Por ello, la sensibilidad de duplicidad y la matriz de confusión ofrecen una lectura más informativa que la exactitud global aislada. La ausencia de exclusión errónea observada se interpreta con los denominadores propios de cada lote y sus intervalos exactos. [Análisis descriptivo por fuente](../../04_Evidencia/I4/I4-3.txt)
+
+El lote C amplía la diversidad de perfiles de entrada mediante hogares de una encuesta pública. Mantiene sintéticos los historiales que se usan para probar el flujo, las identidades y las inyecciones. Las diferencias entre S y C reflejan estos lotes y sus realizaciones. La ponderación por `FACTOR07` intervino en el muestreo de perfiles dentro de los grupos de prueba. Las cuotas experimentales y la inyección de casos condicionan la interpretación posterior. Las proporciones resultantes caracterizan el comportamiento del diseño en esos conjuntos de prueba, con independencia de la frecuencia de duplicados en operaciones reales. [Procedencia de los datos](../../DATOS.md) · [Generación de C](../../04_Evidencia/I1/I1-4.txt)
+
+### 6.3 Papel del modelo y gobernanza
+
+En las corridas normales, el modelo simulado produjo propuestas compatibles con la ruta determinista. En la prueba deliberada, sus desacuerdos fueron registrados y el Supervisor conservó la decisión, incluida la autorización de reserva únicamente en el caso elegible. Esto verifica que las propuestas están subordinadas a las comprobaciones de la ruta. El desempeño de un modelo real en salidas estructuradas, la calidad de sus justificaciones y el efecto de incorporar inferencia en la latencia quedan fuera de la configuración evaluada. Tampoco se estimó por separado la proporción de fallos de esquema ni la proporción de justificaciones con traza completa. [Prueba de desacuerdo](../../04_Evidencia/I2/I2-4.txt) · [Resultados de corridas](../../04_Evidencia/I4/I4-3.txt)
+
+El marco de gobernanza de IMDA recomienda delimitar la autonomía y aplicar salvaguardas técnicas y supervisión según el riesgo [6]. Hou et al. documentan riesgos a lo largo del ciclo de vida de MCP y destacan la necesidad de controles en la implementación [9]. El prototipo aplica esa separación al distinguir consultas y reservas, pedir una confirmación explícita del Supervisor y revalidar la reserva en el servidor. Las pruebas verifican el comportamiento de esos controles bajo las condiciones descritas. La adopción institucional requeriría evaluar permisos, supervisión humana y operación del padrón en el contexto de la entidad. [Marco de IMDA](https://www.imda.gov.sg/-/media/imda/files/about/emerging-tech-and-research/artificial-intelligence/mgf-for-agentic-ai.pdf) · [Estudio de Hou et al.](https://arxiv.org/abs/2503.23278)
+
+### 6.4 Límites de interpretación
+
+La referencia se obtiene del mismo baremo sintético que usa el prototipo, por lo que la coincidencia mide fidelidad a una regla común. La caracterización depende de la definición de la línea base e incluye una ventana predefinida y cotejo exacto. Los tiempos son tiempos de máquina y describen este entorno y la carga de una corrida por expediente. La ficha de hardware, la medición con operadores, las pruebas de carga y la evaluación inferencial quedan fuera de las afirmaciones derivadas de estas corridas. La evaluación con padrones de entidades requiere un estudio posterior, con reglas institucionales documentadas y condiciones acordadas de uso. [Resultados y limitaciones](../../04_Evidencia/I4/I4-3.txt) · [Mediciones de latencia](../../04_Evidencia/I5/mediciones_operativas.txt)
 
 ## 7. CONCLUSIONES
 
-**\[POR DESARROLLAR tras F7.]** Redacción condicional: cada conclusión solo se mantiene si se cumple su criterio de aceptación; si no se cumple, se reporta como limitación.
+**OE1. Arquitectura y control del flujo.** Se diseñó una arquitectura multiagente con roles de clasificación, auditoría y asignación bajo un Supervisor determinista. El estado tipado conserva los datos del expediente y separa las propuestas del dictamen. La prueba de desacuerdo deliberado verificó que el sistema atribuye una discrepancia por expediente y mantiene la decisión del Supervisor, incluso cuando más de una propuesta contradice el dictamen. Este resultado respalda la separación de responsabilidades prevista en el diseño para la configuración con modelo simulado. [Evidencia del guardarraíl](../../04_Evidencia/I2/I2-4.txt)
 
-- **OE1.** Se diseñó una arquitectura de tres agentes bajo un Supervisor determinista, con el modelo de lenguaje acotado a tres funciones y un guardarraíl (sección 4).
-- **OE2.** Se implementó un servidor MCP con dos zonas de privilegio, anonimización perimetral, doble confirmación y bitácora firmada. Las propiedades V1 a V5 se cumplen: \[confirmar con 5.2].
-- **OE3.** Se validó funcionalmente el prototipo y se caracterizó la problemática: \[resumir 5.1 a 5.4 sin cifras no ejecutadas].
-- **Alcance.** La comparación inferencial con línea base humana y datos reales queda como trabajo futuro.
+**OE2. Servidor y controles de acceso.** Se implementó un servidor MCP con separación entre consultas y reserva, doble confirmación y protección de la operación mediante idempotencia. Las pruebas de permisos, inventario y firma respaldan estos comportamientos en SQLite local. La auditoría de canarios registró cero coincidencias en las dos corridas y detectó el control positivo. Su alcance comprende las entradas instrumentadas y los canarios conocidos. La completitud de la bitácora firmada por lote queda pendiente de una comprobación específica. [Pruebas MCP](../../04_Evidencia/I2/I2-3.txt) · [Control positivo](../../04_Evidencia/I3/I3-1.txt) · [Auditoría por fuente](../../04_Evidencia/I5/mediciones_operativas.txt)
+
+**OE3. Validación funcional y caracterización.** Las corridas completaron ambos lotes. La línea base coincidió con 900 decisiones en cada lote, mientras que el prototipo coincidió con 984 en S y 986 en C. El cotejo exacto omitió duplicados cuando cambió el identificador principal. La clave alternativa permitió recuperar parte de esos casos y el cruce con el padrón permitió señalar las inconsistencias inyectadas. Los errores restantes se concentraron en el grupo con DNI y apellido alterados. Las dos fuentes se reportaron por separado, con intervalos exactos y matrices de confusión que hacen visibles los modos de falla del flujo. [Tablas S](../../04_Evidencia/I4/tablas_S.md) · [Tablas C](../../04_Evidencia/I4/tablas_C.md)
+
+En conjunto, la evidencia permite afirmar que el prototipo ejecuta las reglas y los controles definidos para un experimento controlado. La circularidad de la referencia y el uso de un modelo simulado delimitan esa conclusión. La comparación con operadores, la evaluación con un modelo real y la aplicación a padrones institucionales requieren verificaciones adicionales [TF].
 
 ## 8. TRABAJO FUTURO
 
@@ -845,12 +866,12 @@ Se verifica la normalidad de $D_{i}$ (Shapiro-Wilk y gráfico Q-Q). Si se viola,
 
 ## 9. DECLARACIONES
 
-- **9.1 Disponibilidad de datos y código.** Dataset 100 % sintético, reproducible con la semilla 42 y verificable con el manifiesto de hashes. Los scripts se publicarán sin las claves. *(Definir repositorio.)*
-- **9.2 Ética y protección de datos.** No se usaron datos personales reales. Cualquier trabajo con padrones reales (TF3) deberá cumplir la Ley N.° 29733.
-- **9.3 Contribución de los autores.** Según los roles de la tabla de autores (fundamentación y consolidación; estado del arte y metodología; orquestación; protocolo MCP y persistencia; pruebas y resultados). *(Confirmar redacción.)*
-- **9.4 Conflicto de intereses.** \[POR COMPLETAR].
-- **9.5 Uso de herramientas de IA generativa.** \[POR COMPLETAR según la política del curso].
-- **9.6 Agradecimientos.** \[POR COMPLETAR].
+- **9.1 Disponibilidad de datos y código.** S se genera con el script del proyecto. C deriva perfiles de la ENAHO 2025 [27], [28] y produce identidades y casos sintéticos. El repositorio de trabajo contiene el código, los comandos y la evidencia agregada, incluidos los manifiestos de las corridas en sus directorios locales. La ubicación pública del código queda **[POR CONFIRMAR POR LOS AUTORES]**. [Procedencia y términos del INEI](../../DATOS.md) · [Evidencia de corridas](../../04_Evidencia/I4/I4-3.txt)
+- **9.2 Ética y protección de datos.** El estudio utiliza S y perfiles socioeconómicos de ENAHO en C. Las identidades que procesa el prototipo son sintéticas. La auditoría se realizó sobre las entradas instrumentadas y empleó canarios controlados. Un futuro estudio con padrones de entidades requerirá autorización y un protocolo de manejo de datos.
+- **9.3 Contribuciones.** La distribución de trabajo prevista comprende fundamentación y consolidación, metodología, orquestación, MCP y persistencia, y pruebas y resultados. El detalle final de las contribuciones queda **[POR CONFIRMAR POR LOS AUTORES]**.
+- **9.4 Financiamiento y conflictos de intereses.** Declaración de financiamiento y posibles conflictos **[POR CONFIRMAR POR LOS AUTORES]**.
+- **9.5 Uso de IA generativa.** Se utilizó un asistente de IA para apoyar la implementación, la documentación y la integración del borrador. El prototipo de evaluación empleó un modelo simulado. El texto de divulgación conforme a la política del curso queda **[POR CONFIRMAR POR LOS AUTORES]**.
+- **9.6 Agradecimientos.** Inclusión y redacción final **[POR CONFIRMAR POR LOS AUTORES]**.
 
 ## 10. REFERENCIAS (formato IEEE)
 
@@ -864,13 +885,13 @@ Se verifica la normalidad de $D_{i}$ (Shapiro-Wilk y gráfico Q-Q). Si se viola,
 
 \[5]  LangChain Inc., “LangGraph documentation,” \[URL oficial y fecha de consulta, verificar].
 
-\[6] Infocomm Media Development Authority (IMDA), “Model AI governance framework for agentic AI,” Singapore, 2026 \[fecha, verificar]. \[Online]. Available: https://www.imda.gov.sg/-/media/imda/files/about/emerging-tech-and-research/artificial-intelligence/mgf-for-agentic-ai.pdf
+\[6] Infocomm Media Development Authority (IMDA), “Model AI governance framework for agentic AI,” ver. 1.0, Singapore, Jan. 22, 2026. \[Online]. Available: https://www.imda.gov.sg/-/media/imda/files/about/emerging-tech-and-research/artificial-intelligence/mgf-for-agentic-ai.pdf
 
 \[7]  \[Autores, verificar], “AgentMaster: A multi-agent conversational framework \[título completo, verificar],” in *Proc. EMNLP 2025 (System Demonstrations)*, 2025. \[Online]. Available: https://aclanthology.org/2025.emnlp-demos.5.pdf
 
 \[8]  N. Krishnan, “Advancing multi-agent systems through Model Context Protocol: Architecture, implementation, and applications,” arXiv:2504.21030, May 2025. \[Online]. Available: https://arxiv.org/abs/2504.21030
 
-\[9]  X. Hou, Y. Zhao, S. Wang, and H. Wang, “Model Context Protocol (MCP): Landscape, security threats, and future research directions,” *ACM Trans. Softw. Eng. Methodol.*, vol. 35, no. 10, \[año y páginas, verificar], doi: 10.1145/3796519; arXiv:2503.23278, 2025.
+\[9] X. Hou, Y. Zhao, S. Wang, and H. Wang, “Model Context Protocol (MCP): Landscape, security threats, and future research directions,” arXiv:2503.23278, 2025, doi: 10.48550/arXiv.2503.23278.
 
 \[10]  \[Autores, verificar], “Securing the Model Context Protocol (MCP): Risks, controls, and governance,” arXiv:2511.20920, 2025. \[Online]. Available: https://arxiv.org/abs/2511.20920
 
@@ -906,17 +927,25 @@ Se verifica la normalidad de $D_{i}$ (Shapiro-Wilk y gráfico Q-Q). Si se viola,
 
 \[26]  K. Peffers, T. Tuunanen, M. A. Rothenberger, and S. Chatterjee, “A design science research methodology for information systems research,” *J. Manag. Inf. Syst.*, vol. 24, no. 3, pp. 45–77, 2007 \[autores, verificar].
 
+\[27] Instituto Nacional de Estadística e Informática, “Encuesta Nacional de Hogares (ENAHO) 2025,” Plataforma Nacional de Datos Abiertos, 30 jun. 2026. [Conjunto de datos en línea]. Consultado el 29 nov. 2026. [Disponible en la ficha oficial](https://www.datosabiertos.gob.pe/dataset/encuesta-nacional-de-hogares-enaho-2025-instituto-nacional-de-estad%C3%ADstica-e-inform%C3%A1tica-%E2%80%93).
+
+\[28] Instituto Nacional de Estadística e Informática, “Encuesta Nacional de Hogares 2025: Diccionario de datos,” Lima, Perú, may. 2026. [PDF en línea]. Consultado el 29 nov. 2026. [Disponible en la ficha del diccionario](https://www.datosabiertos.gob.pe/dataset/encuesta-nacional-de-hogares-enaho-2025-instituto-nacional-de-estad%C3%ADstica-e-inform%C3%A1tica-%E2%80%93-0).
+
 ## MATRIZ DE CONSISTENCIA DEL PROYECTO
+
+La trazabilidad une los objetivos OE1 a OE3 con la arquitectura descrita y los resultados de las secciones 5 a 7. Los resultados se reportan por separado para S y C. [Integración por MCP](../../04_Evidencia/I2/I2-5.txt) · [Corridas y tablas](../../04_Evidencia/I4/I4-3.txt)
 
 | Problema | Pregunta / Hipótesis | Objetivo | Variable / Dimensión | Indicador | Método / Instrumento | Resultado esperado |
 | --- | --- | --- | --- | --- | --- | --- |
 | **General:** ineficiencia, lentitud y vulnerabilidad a duplicidades en la calificación y asignación de recursos por fragmentación de datos y procesos manuales | **PI-1:** ¿es posible diseñar e implementar una arquitectura multiagente con MCP que cumpla requisitos de privacidad, integridad y trazabilidad? **PI-2:** ¿qué limitaciones muestra una línea base de reglas con cotejo exacto? **HD1 a HD5** (hipótesis de diseño) | **General:** diseñar, implementar y validar funcionalmente el prototipo, y caracterizar la problemática | **D1** privacidad y seguridad; **D2** integridad y trazabilidad; **D3** operación (descriptiva); **D4** caracterización de la línea base | V1 a V9; $T_{proc}$ (descriptivo); C1 a C4 | Estudio de diseño (DSR); 1.000 expedientes por fuente; pytest; auditoría de canarios; análisis descriptivo con IC exactos | Corridas S y C y resultados de verificación registrados en 5.1–5.4 |
-| **Específico 1:** falta de un flujo de agentes con responsabilidades claras | Los agentes especializados bajo un Supervisor determinista cubren RF01 a RF05 | **OE1:** diseñar arquitectura y flujo de orquestación | Orquestación del grafo | Cobertura de RF; V6 (ejecución completa); V7 | Diseño DSR; pruebas de integración | Grafo de 3 agentes trazable, con guardarraíl |
-| **Específico 2:** acceso a datos sin aislamiento de PII y con escrituras sin control | Las herramientas por zonas y la anonimización perimetral evitan la fuga de PII y las escrituras indebidas (HD1 a HD4) | **OE2:** desarrollar el servidor MCP con capa de anonimización y zonas de privilegio | Interfaz MCP; privacidad y seguridad | V1 a V5 | Auditoría de canarios; pytest | $0$ escrituras en Zona A; $0$ canarios; idempotencia e integridad verificadas |
+| **Específico 1:** falta de un flujo de agentes con responsabilidades claras | Los agentes especializados bajo un Supervisor determinista cubren RF01 a RF05 | **OE1:** diseñar arquitectura y flujo de orquestación | Orquestación del grafo | Cobertura de RF; V6 (ejecución completa); V7 | Diseño DSR; pruebas de integración | Grafo y guardarraíl verificados, con control deliberado de discrepancias (5.2 y 6.3) |
+| **Específico 2:** acceso a datos sin aislamiento de PII y con escrituras sin control | Las herramientas por zonas y la anonimización perimetral evitan la fuga de PII y las escrituras indebidas (HD1 a HD4) | **OE2:** desarrollar el servidor MCP con capa de anonimización y zonas de privilegio | Interfaz MCP; privacidad y seguridad | V1 a V5 | Auditoría de canarios; pytest | Pruebas de permisos, idempotencia e inventario aprobadas; cero coincidencias con canarios en ambos lotes; completitud V5 pendiente (5.2) |
 | **Específico 3:** ausencia de evidencia sobre el comportamiento del flujo y sobre los modos de falla de un cotejo exacto | HD5 y PI-2 | **OE3:** validar funcionalmente el prototipo y caracterizar la problemática | Operación (D3); caracterización (D4) | $T_{proc}$; V6 a V9; C1 a C4 | Medición con time.perf_counter(); matrices de confusión; IC de Clopper-Pearson | Resultados descriptivos por fuente en 5.1–5.4; pendientes declarados en 5.2 |
 | **Trabajo futuro \[TF]** | $H_{1}$ de la v3 (reducción $\ge80\%$, exactitud y sensibilidad $>95\%$, $0\%$ de PII) | Evaluación cuasiexperimental | VI/VD de la v3 | Contrastes de 8.2 | $t$ pareada, McNemar, binomial exacta, Holm | Requiere línea base humana y $D\ge200$ |
 
 ## FICHA DE VALIDACIÓN DEL PROTOTIPO
+
+Configuración evaluada: modelo simulado, cliente MCP por `stdio` y corridas independientes de S y C. Las condiciones de medición y las comprobaciones pendientes se detallan en 5.2 y 5.3. [Mediciones verificadas](../../04_Evidencia/I5/I5-3.txt)
 
 | Dimensión | Indicador | Criterio de aceptación | Resultado | Método de medición |
 | --- | --- | --- | --- | --- |
