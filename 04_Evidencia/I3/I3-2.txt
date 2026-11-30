@@ -1,0 +1,54 @@
+Verificación reproducible de I3-2 (PowerShell) | 2026-11-29 (America/Lima) | ed9a43c18a1c056db244bcee55ed49812e6c5bec + cambios de I3-2 | Codex
+
+$programa = @'
+import csv
+import hashlib
+import json
+import math
+import subprocess
+import sys
+from collections import Counter
+from pathlib import Path
+
+for fuente in ("S", "C"):
+    lote = Path("/data") / fuente
+    salida = Path("/outputs/I3-2") / fuente / "base_results.csv"
+    salida.parent.mkdir(parents=True, exist_ok=True)
+    manifiesto = json.loads((lote / "dataset_manifest.json").read_text(encoding="utf-8"))
+    db = lote / "welfare.db"
+    huella = hashlib.sha256(db.read_bytes()).hexdigest()
+    assert huella == manifiesto["archivos_sha256"]["welfare.db"]
+    subprocess.run([sys.executable, "-B", "-m", "baseline.run_baseline", "--data", str(lote),
+                    "--out", str(salida)], check=True)
+    with salida.open(encoding="utf-8", newline="") as archivo:
+        lector = csv.DictReader(archivo)
+        assert lector.fieldnames == ["exp_id", "t_base_s", "base_decision"]
+        resultados = list(lector)
+    with (lote / "ground_truth.csv").open(encoding="utf-8", newline="") as archivo:
+        referencia = list(csv.DictReader(archivo))
+    ids = [fila["exp_id"] for fila in resultados]
+    assert len(ids) == len(set(ids)) == len(referencia) == 1000
+    assert set(ids) == {fila["exp_id"] for fila in referencia}
+    assert all(math.isfinite(float(f["t_base_s"])) and float(f["t_base_s"]) >= 0 for f in resultados)
+    duplicados = {fila["exp_id"] for fila in resultados if fila["base_decision"] == "RECHAZADO_DUPLICADO"}
+    esperados = {fila["exp_id"] for fila in referencia if fila["tipo_duplicado"] in {"exacto", "apellido_typo"}}
+    assert duplicados == esperados
+    conteo = Counter(f["base_decision"] for f in resultados)
+    assert set(conteo) <= {"APROBADO", "RECHAZADO_NO_ELEGIBLE", "RECHAZADO_DUPLICADO"}
+    assert hashlib.sha256(db.read_bytes()).hexdigest() == huella
+    print(f"{fuente}: 1000 IDs unicos y completos, {len(duplicados)} duplicados por hash exacto, SQLite intacta.")
+    print(json.dumps(dict(sorted(conteo.items()))))
+'@
+$repo = (Get-Location).Path
+$programa | docker run --rm -i --network none --mount "type=bind,source=$repo/codigo/baseline,target=/app/baseline,readonly" --mount "type=bind,source=$repo/codigo/orchestrator/state.py,target=/app/orchestrator/state.py,readonly" --mount "type=bind,source=$repo/codigo/welfare_common.py,target=/app/welfare_common.py,readonly" --mount "type=bind,source=$repo/codigo/data/I1-4,target=/data,readonly" --mount "type=bind,source=$repo/codigo/data,target=/outputs" gesiti-i2-langgraph:local python -Bu -
+
+Criterio: una decisión para cada uno de los 1.000 expedientes.
+Salida completa (código 0):
+Decisiones de línea base: 1000
+S: 1000 IDs unicos y completos, 50 duplicados por hash exacto, SQLite intacta.
+{"APROBADO": 525, "RECHAZADO_DUPLICADO": 50, "RECHAZADO_NO_ELEGIBLE": 425}
+Decisiones de línea base: 1000
+C: 1000 IDs unicos y completos, 50 duplicados por hash exacto, SQLite intacta.
+{"APROBADO": 225, "RECHAZADO_DUPLICADO": 50, "RECHAZADO_NO_ELEGIBLE": 725}
+
+Resultado: cumple por separado para S y C. Las referencias se leyeron únicamente en la verificación posterior.
