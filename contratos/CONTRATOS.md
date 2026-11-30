@@ -31,6 +31,8 @@ Columnas: `exp_id, tipo_caso, es_trampa_subsidio_cerrado, tipo_duplicado, gt_dup
 ## `results_<fuente>.csv` — produce I3/I4; consumen I4 e I5
 Columnas: `exp_id, t_base_s, base_decision, t_proto_s, proto_decision` (mismo dominio de decisiones). `t_base_s` es tiempo de **máquina**, no humano. Una fila por expediente.
 
+`run_batch.py` une ambos resultados por `exp_id` y comprueba la cobertura contra el tamaño del manifiesto. Las dos rutas usan la fecha de referencia del lote. El tiempo del prototipo incluye las llamadas al cliente indicado y, si se habilita, el registro local de entradas. El escaneo de canarios ocurre después de la corrida.
+
 La línea base D-7 emite `exp_id, t_base_s, base_decision`. Usa el baremo sobre el perfil declarado y coteja exclusivamente el `hash_id` con subsidios activos dentro de los 180 días previos a la fecha de referencia, incluidos ambos extremos. La fecha por defecto se toma del manifiesto. La línea base no compara con el perfil registrado ni consulta `hash_alt`; el tiempo por expediente cubre el cotejo y la decisión, excluidas la lectura del lote y la apertura de SQLite.
 
 ## `pii.json` — produce I3

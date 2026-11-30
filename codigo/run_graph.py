@@ -56,6 +56,18 @@ def ejecutar(
     return resultados
 
 
+def ejecutar_auditado(
+    data: Path, limite: int, tolerancia: float, cliente_tipo: str, directorio: Path,
+) -> tuple[list[dict], dict[str, int]]:
+    directorio.mkdir(parents=True)
+    registro = directorio / "pii_audit.jsonl"
+    with registro.open("x", encoding="utf-8") as salida:
+        resultados = ejecutar(data, limite, tolerancia, cliente_tipo, AuditoriaPII(salida))
+    resumen = auditar(registro, data / "pii_canaries.json")
+    (directorio / "pii.json").write_text(json.dumps(resumen) + "\n", encoding="utf-8")
+    return resultados, resumen
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--llm", choices=["mock"], default="mock")
@@ -69,12 +81,9 @@ def main() -> None:
     if args.limit < 0 or not 0 <= args.tol_ingreso <= 1:
         parser.error("--limit debe ser no negativo y --tol-ingreso debe estar entre 0 y 1")
     if args.pii_dir:
-        args.pii_dir.mkdir(parents=True)
-        registro = args.pii_dir / "pii_audit.jsonl"
-        with registro.open("x", encoding="utf-8") as salida:
-            resultados = ejecutar(args.data, args.limit, args.tol_ingreso, args.client, AuditoriaPII(salida))
-        resumen = auditar(registro, args.data / "pii_canaries.json")
-        (args.pii_dir / "pii.json").write_text(json.dumps(resumen) + "\n", encoding="utf-8")
+        resultados, resumen = ejecutar_auditado(
+            args.data, args.limit, args.tol_ingreso, args.client, args.pii_dir,
+        )
         print(f"Auditoría de PII: {json.dumps(resumen)}")
     else:
         resultados = ejecutar(args.data, args.limit, args.tol_ingreso, args.client)
