@@ -1,6 +1,6 @@
 # G2 — Registro del congelamiento del código
 
-**Estado:** borrador para la conformidad de L2 (Piero) y L4 (Paolo) · preparado el 29 de noviembre de 2026
+**Estado:** conforme L2 (Piero); pendiente la conformidad de L4 (Paolo) · preparado el 29 de noviembre de 2026
 
 ## Qué se congela
 
@@ -48,5 +48,5 @@ La fuente C no se reprodujo, porque requiere los datos de la ENAHO, que no está
 
 | Carril | Persona | Conformidad | Fecha |
 | :--- | :--- | :--- | :--- |
-| L2 | Piero | Por confirmar | |
+| L2 | Piero | Conforme, sin cambios | 2026-11-29 |
 | L4 | Paolo | Por confirmar | |
