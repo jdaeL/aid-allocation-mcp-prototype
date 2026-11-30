@@ -1,0 +1,74 @@
+Corrida de la fuente C (PowerShell) | 2026-11-29 (America/Lima) | 411019885c6b0a1164636249febd77e7c2f533d3 | Codex
+
+$programa = @'
+import csv
+import hashlib
+import json
+import math
+import subprocess
+import sys
+from collections import Counter
+from importlib.metadata import version
+from pathlib import Path
+from run_batch import COLUMNAS
+from welfare_common import DECISIONES
+
+fuente = sys.argv[1]
+datos = Path("/inputs") / fuente
+salida = Path("/outputs/I4")
+manifiesto = json.loads((datos / "dataset_manifest.json").read_text(encoding="utf-8"))
+def sha(ruta):
+    return hashlib.sha256(ruta.read_bytes()).hexdigest()
+for nombre in ("expedientes_anon.jsonl", "ground_truth.csv", "welfare.db", "pii_canaries.json"):
+    huella = sha(datos / nombre)
+    assert huella == manifiesto["archivos_sha256"][nombre]
+    print(f"Entrada SHA-256 {nombre}: {huella}")
+print(f"Python {sys.version.split()[0]}; MCP {version('mcp')}; LangGraph {version('langgraph')}")
+subprocess.run([sys.executable, "-B", "-W", "ignore::UserWarning", "run_batch.py",
+                "--fuente", fuente, "--data", str(datos), "--client", "stdio",
+                "--tol-ingreso", "0.10", "--out", str(salida),
+                "--pii-dir", str(salida / "pii" / fuente)], check=True)
+csv_out = salida / f"results_{fuente}.csv"
+with csv_out.open(encoding="utf-8", newline="") as archivo:
+    lector = csv.DictReader(archivo)
+    assert lector.fieldnames == list(COLUMNAS)
+    filas = list(lector)
+with (datos / "ground_truth.csv").open(encoding="utf-8", newline="") as archivo:
+    referencia = {fila["exp_id"]: fila["gt_decision"] for fila in csv.DictReader(archivo)}
+ids = {fila["exp_id"] for fila in filas}
+assert len(filas) == len(ids) == manifiesto["conteos"]["n"] == 1000
+assert ids == referencia.keys()
+for columna in ("base_decision", "proto_decision"):
+    assert all(fila[columna] in DECISIONES for fila in filas)
+    aciertos = sum(fila[columna] == referencia[fila["exp_id"]] for fila in filas)
+    print(f"{columna}: {aciertos}/{len(filas)} coincidencias; {json.dumps(dict(Counter(f[columna] for f in filas)), sort_keys=True)}")
+for columna in ("t_base_s", "t_proto_s"):
+    assert all(math.isfinite(float(fila[columna])) and float(fila[columna]) >= 0 for fila in filas)
+assert sha(datos / "welfare.db") == manifiesto["archivos_sha256"]["welfare.db"]
+pii = salida / "pii" / fuente / "pii.json"
+auditoria = json.loads(pii.read_text(encoding="utf-8"))
+assert 0 <= auditoria["tokens_pii"] <= auditoria["tokens_total"] and auditoria["tokens_total"] > 0
+print(f"Resultados SHA-256: {sha(csv_out)}")
+print(f"Auditoria SHA-256: {sha(pii)}")
+print(f"{fuente}: contrato, cobertura, tiempos y SQLite original verificados.")
+'@
+$repo = (Get-Location).Path
+$programa | docker run --rm -i --network none --env LANGSMITH_TRACING=false --mount "type=bind,source=$repo/codigo/orchestrator,target=/app/orchestrator,readonly" --mount "type=bind,source=$repo/codigo/baseline,target=/app/baseline,readonly" --mount "type=bind,source=$repo/codigo/run_graph.py,target=/app/run_graph.py,readonly" --mount "type=bind,source=$repo/codigo/run_batch.py,target=/app/run_batch.py,readonly" --mount "type=bind,source=$repo/codigo/welfare_common.py,target=/app/welfare_common.py,readonly" --mount "type=bind,source=$repo/codigo/mcp_server.py,target=/app/mcp_server.py,readonly" --mount "type=bind,source=$repo/codigo/data/I1-4,target=/inputs,readonly" --mount "type=bind,source=$repo/codigo/data,target=/outputs" sha256:aeca9a321bf4dde6c2c55cfbc1bcda3564f1075db6a206fb0364666118f1133c python -Bu - C
+
+Criterio: results_C.csv y evidencia.
+Salida completa (código 0):
+Entrada SHA-256 expedientes_anon.jsonl: 43eb784ce40cd497153709f684c6896fda728d4b12f6b3acc647de4b6b83328f
+Entrada SHA-256 ground_truth.csv: 0eeab8436a107f026294e3e6d313aad7916cf9d5a83c9c8aad7a044a23957676
+Entrada SHA-256 welfare.db: 69e411bdec50332b28141b93c86fb27472f21b40d7c07ed94e194e79a682beff
+Entrada SHA-256 pii_canaries.json: aa3294bd9a948ccffdc09c838ad2872784b1f95f0f79496da92e00acf65c6af0
+Python 3.11.18; MCP 2.3.0; LangGraph 1.2.24
+Auditoría de PII: {"tokens_pii": 0, "tokens_total": 26662}
+C: 1000 expedientes; salida en /outputs/I4/results_C.csv
+Discrepancias modelo/guardarraíl: 0
+base_decision: 900/1000 coincidencias; {"APROBADO": 225, "RECHAZADO_DUPLICADO": 50, "RECHAZADO_NO_ELEGIBLE": 725}
+proto_decision: 986/1000 coincidencias; {"APROBADO": 184, "OBSERVADO_INCONSISTENTE": 50, "RECHAZADO_DUPLICADO": 86, "RECHAZADO_NO_ELEGIBLE": 680}
+Resultados SHA-256: e5b67800dc6f886e09f04c40e9eb3be7822ccf0a01de048ef04e3d836970629c
+Auditoria SHA-256: 81d8c0a267cd88c6f1df1c8b05fb87984d77021d4436f0be605c5d3cef65b1cc
+C: contrato, cobertura, tiempos y SQLite original verificados.
+
+Resultado: cumple. CSV y registro local en codigo/data/I4; agregado en C/pii.json.

@@ -1,6 +1,6 @@
 # ESTADO — Proyecto GESITI
 
-**Última actualización:** 29 de noviembre de 2026, Codex (I3-3) · **Fase técnica actual:** I3 (controles) · **Entrega:** lunes 7 de diciembre de 2026
+**Última actualización:** 29 de noviembre de 2026, Codex (I4-2) · **Fase técnica actual:** I4 (corridas y resultados) · **Entrega:** lunes 7 de diciembre de 2026
 
 > Regla: una tarea solo pasa a «Verificado» con evidencia en `04_Evidencia/`.
 
@@ -22,6 +22,8 @@
 | I3-1: auditoría de PII con canarios | S: 0/31.684 tokens léxicos coincidentes; control positivo: 1 detectado; `pii.json` generado | [I3-1.txt](04_Evidencia/I3/I3-1.txt) |
 | I3-2: línea base D-7 por identificador exacto | 1.000 decisiones con cobertura completa y cotejo exacto comprobado en cada fuente | [I3-2.txt](04_Evidencia/I3/I3-2.txt) |
 | I3-3: ejecutor por lote | CSV con contrato y 1.000 identificadores únicos comprobados por fuente; auditoría opcional integrada | [I3-3.txt](04_Evidencia/I3/I3-3.txt) |
+| I4-1: corrida sobre S | CSV verificado; línea base 900/1000, prototipo 984/1000; 0/31.684 tokens coinciden con canarios | [I4-1.txt](04_Evidencia/I4/I4-1.txt) |
+| I4-2: corrida sobre C | CSV verificado; línea base 900/1000, prototipo 986/1000; 0/26.662 tokens coinciden con canarios | [I4-2.txt](04_Evidencia/I4/I4-2.txt) |
 
 ## Resultados previos reportados (2 de noviembre de 2026, Docker en Windows)
 | Qué | Resultado | Evidencia |
@@ -39,7 +41,7 @@
 | I0-1: paquete de traspaso (estos archivos) | L5 | Generado; falta alinear el índice con la carpeta actual |
 
 ## Pendiente (no existe todavía)
-Modelo real (opcional) · corridas de I4 por fuente con auditoría de PII · análisis descriptivo · informe v5 · diapositivas.
+Modelo real (opcional) · análisis descriptivo (I4-3) · informe v5 · diapositivas.
 
 ## Hallazgos por confirmar
 - El único duplicado «ambos con error» que se detectó (EXP-0563) tenía el `hash_alt` coincidente: hipótesis, la función `typo_apellido` a veces sustituye una letra por la misma. Si se confirma, el techo real de detección es algo mayor que 0.83.
@@ -50,5 +52,5 @@ Modelo real (opcional) · corridas de I4 por fuente con auditoría de PII · an�
 | :--- | :--- | :--- | :--- |
 | G0 | Lun 30 nov | 5/5 verificaron el ambiente; ENAHO descargada; prueba de lectura del traspaso OK | Pendiente de reportes de ambiente; descarga y prueba de lectura verificadas |
 | G1 | Mié 2 dic | Perfiles C y cliente MCP listos; F1 cerrada | Perfiles C y cliente MCP verificados; [especificación F1](02_Plan/especificacion_F1_gesiti.md) registrada y pendiente de revisión cruzada |
-| G2 | Vie 4 dic | Código congelado; PII corrida; resultados preliminares de S y C | Pendiente |
+| G2 | Vie 4 dic | Código congelado; PII corrida; resultados preliminares de S y C | Corridas y auditorías verificadas con el mismo commit; pendiente registrar el congelamiento del equipo |
 | G3 | Dom 6 dic | Informe v5 completo | Pendiente |
