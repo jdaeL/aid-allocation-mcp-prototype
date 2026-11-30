@@ -262,13 +262,15 @@ Diseñar, implementar y validar funcionalmente un prototipo basado en una arquit
 | --- | --- |
 | Diseño de la arquitectura y del flujo de orquestación | Evaluación cuasiexperimental con contrastes de hipótesis |
 | Servidor MCP con zonas A y B, y anonimización perimetral | Línea base humana y estudio de tiempos con operadores |
-| Grafo multiagente con Supervisor y guardarraíl | Datos reales y piloto institucional |
+| Grafo multiagente con Supervisor y guardarraíl | Vía A: uso de padrones de una entidad y piloto institucional [TF] |
 | Verificación de propiedades (V1 a V9) | Pruebas de carga y *throughput* (Locust) |
 | Línea base de reglas con cotejo exacto, como caracterización | *Fuzzy matching* y *record linkage* |
-| Resultados descriptivos sobre 1,000 expedientes sintéticos | k-anonimato y riesgo de reidentificación |
+| Resultados descriptivos sobre dos lotes independientes, S y C | k-anonimato y riesgo de reidentificación |
 |  | Usabilidad con operadores (SUS) |
 
-**Limitaciones declaradas:** datos 100 % sintéticos; baremo no oficial; *ground truth* derivado del mismo baremo que implementa el prototipo (la exactitud mide fidelidad a la regla, no calidad real de focalización); línea base definida por los autores; modelo de lenguaje local posiblemente de menor tamaño que el planificado; persistencia en SQLite local.
+La vía A está bloqueada para esta entrega y se pospone como trabajo futuro [TF]. La fuente S es sintética. La fuente C utiliza perfiles socioeconómicos de la ENAHO con identidades y casos de prueba sintéticos, según la sección 3.4. [Decisión AD-02](../../DECISIONES.md) · [Fuentes aprobadas](../../DATOS.md)
+
+La evaluación usa un baremo sintético y una referencia derivada de ese mismo baremo. La línea base fue definida por los autores. Las pruebas se ejecutaron con un modelo simulado y SQLite local. Estas condiciones delimitan la interpretación de los resultados.
 
 ## 2. ESTADO DEL ARTE / TRABAJOS RELACIONADOS
 
@@ -786,11 +788,13 @@ En conjunto, la evidencia permite afirmar que el prototipo ejecuta las reglas y 
 
 ### 8.1 Líneas que se posponen y por qué
 
+La vía A permanece bloqueada y se conserva como trabajo futuro [TF3]. Su reactivación requeriría autorización de la entidad, aprobación humana y un protocolo de protección y manejo de datos. [Decisión AD-02](../../DECISIONES.md)
+
 | ID | Línea | Qué falta | Prerrequisito | Prioridad *(propuesta)* |
 | --- | --- | --- | --- | --- |
 | TF1 | Evaluación cuasiexperimental inferencial (8.2) | Ejecutar $t$ pareada, McNemar, binomial exacta y Holm | TF2 y duplicados $D\ge200$ | Alta |
 | TF2 | Línea base humana | Estudio de tiempos y de decisiones con operadores | Convenio o simulación de operadores | Alta |
-| TF3 | Datos reales y piloto institucional | Cumplir la Ley N.° 29733 y obtener autorización | Convenio con la entidad | Media |
+| TF3 | Vía A: padrones de una entidad y piloto institucional | Acordar el protocolo de protección, acceso y tratamiento | Autorización de la entidad y aprobación humana | Media |
 | TF4 | Coincidencia difusa y *record linkage* | Herramienta de apoyo con Fellegi–Sunter \[16] o emparejamiento con LLM \[18]–\[21]; cubrir duplicados con DNI y apellido erróneos | Decidir D-3 | Alta |
 | TF5 | k-anonimato y riesgo de reidentificación | Medir y generalizar cuasi-identificadores \[22]–\[24] | Análisis de unicidad del dataset | Media |
 | TF6 | Pruebas de carga y *throughput* | Locust con concurrencia declarada | Entorno de pruebas estable | Media |
@@ -867,7 +871,7 @@ Se verifica la normalidad de $D_{i}$ (Shapiro-Wilk y gráfico Q-Q). Si se viola,
 ## 9. DECLARACIONES
 
 - **9.1 Disponibilidad de datos y código.** S se genera con el script del proyecto. C deriva perfiles de la ENAHO 2025 [27], [28] y produce identidades y casos sintéticos. El repositorio de trabajo contiene el código, los comandos y la evidencia agregada, incluidos los manifiestos de las corridas en sus directorios locales. La ubicación pública del código queda **[POR CONFIRMAR POR LOS AUTORES]**. [Procedencia y términos del INEI](../../DATOS.md) · [Evidencia de corridas](../../04_Evidencia/I4/I4-3.txt)
-- **9.2 Ética y protección de datos.** El estudio utiliza S y perfiles socioeconómicos de ENAHO en C. Las identidades que procesa el prototipo son sintéticas. La auditoría se realizó sobre las entradas instrumentadas y empleó canarios controlados. Un futuro estudio con padrones de entidades requerirá autorización y un protocolo de manejo de datos.
+- **9.2 Ética y protección de datos.** El estudio utiliza S y perfiles socioeconómicos de ENAHO en C. Las identidades que procesa el prototipo son sintéticas. La auditoría se realizó sobre las entradas instrumentadas y empleó canarios controlados. La vía A está bloqueada y queda como trabajo futuro [TF3]. Cualquier estudio posterior con padrones de entidades requerirá autorización, aprobación humana y un protocolo de manejo de datos. [Decisión AD-02](../../DECISIONES.md) · [Política de datos](../../DATOS.md)
 - **9.3 Contribuciones.** La distribución de trabajo prevista comprende fundamentación y consolidación, metodología, orquestación, MCP y persistencia, y pruebas y resultados. El detalle final de las contribuciones queda **[POR CONFIRMAR POR LOS AUTORES]**.
 - **9.4 Financiamiento y conflictos de intereses.** Declaración de financiamiento y posibles conflictos **[POR CONFIRMAR POR LOS AUTORES]**.
 - **9.5 Uso de IA generativa.** Se utilizó un asistente de IA para apoyar la implementación, la documentación y la integración del borrador. El prototipo de evaluación empleó un modelo simulado. El texto de divulgación conforme a la política del curso queda **[POR CONFIRMAR POR LOS AUTORES]**.
