@@ -1,6 +1,6 @@
 # ESTADO — Proyecto GESITI
 
-**Última actualización:** 29 de noviembre de 2026, Codex (I5-2) · **Fase técnica actual:** I5 (informe y diapositivas) · **Entrega:** lunes 7 de diciembre de 2026
+**Última actualización:** 29 de noviembre de 2026, Codex (I5-3) · **Fase técnica actual:** I5 (informe y diapositivas) · **Entrega:** lunes 7 de diciembre de 2026
 
 > Regla: una tarea solo pasa a «Verificado» con evidencia en `04_Evidencia/`.
 
@@ -27,6 +27,7 @@
 | I4-3: análisis descriptivo | Tablas 5.1 y 5.4 con intervalos exactos; dos matrices verificadas por fuente | [I4-3.txt](04_Evidencia/I4/I4-3.txt), [S](04_Evidencia/I4/tablas_S.md), [C](04_Evidencia/I4/tablas_C.md) |
 | I5-1: aportes por carril | Cinco borradores en `01_Informe/en_trabajo/` con referencias verificadas; revisión pendiente | [I5-1.txt](04_Evidencia/I5/I5-1.txt) |
 | I5-2: tabla de transparencia | Sección 3.4 del borrador v5 verificada contra `DATOS.md` | [I5-2.txt](04_Evidencia/I5/I5-2.txt) |
+| I5-3: integrar resultados en v5 | Tablas y medidas por fuente contrastadas; pendientes de V5, V8, V9 y hardware declarados | [I5-3.txt](04_Evidencia/I5/I5-3.txt) |
 
 ## Resultados previos reportados (2 de noviembre de 2026, Docker en Windows)
 | Qué | Resultado | Evidencia |

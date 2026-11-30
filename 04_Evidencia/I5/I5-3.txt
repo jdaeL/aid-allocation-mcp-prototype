@@ -1,0 +1,29 @@
+Verificación de la integración de resultados en v5 (PowerShell) | 2026-11-29 (America/Lima) | d055d80946ca1f99e086663cdbbc2d78e73956fa + integración I5-3 | Codex
+
+@'
+from pathlib import Path
+import re
+p=Path("01_Informe/en_trabajo/informe_gesiti_v5.md")
+texto=p.read_text(encoding="utf-8")
+resultados=texto.split("## 5. RESULTADOS Y VALIDACI",1)[1].split("### 5.6",1)[0]
+for fuente in ("S","C"):
+    evidencia=Path(f"04_Evidencia/I4/tablas_{fuente}.md").read_text(encoding="utf-8")
+    filas=[l for l in evidencia.splitlines() if l.startswith(("| C1.","| C2.","| C3.","| C4.","| Inconsistencias","| Exacto","| DNI con error","| Apellido con error","| DNI y apellido"))]
+    assert filas and all(l in resultados for l in filas)
+    print(f"{fuente}: {len(filas)} filas contrastadas con tablas generadas.")
+pendientes=[l for l in texto.splitlines() if "[POR EJECUTAR]" in l]
+assert len(pendientes)==6 and all(any(k in l for k in ("V5","V8","V9","hardware")) for l in pendientes)
+for destino in re.findall(r"\]\((\.\./\.\./04_Evidencia/[^)]+)\)",texto):
+    assert (p.parent/destino).resolve().is_file()
+print("Referencias de evidencia existentes; seis menciones a pendientes declarados (V5, V8, V9 y hardware).")
+'@ | python -B -
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+git diff --check
+
+Criterio: reemplazar marcadores con evidencia o declarar el alcance de la medición pendiente.
+Salida completa (código 0):
+S: 14 filas contrastadas con tablas generadas.
+C: 14 filas contrastadas con tablas generadas.
+Referencias de evidencia existentes; seis menciones a pendientes declarados (V5, V8, V9 y hardware).
+
+Resultado: cumple. Las mediciones pendientes se identifican en las secciones 5.2 y 5.3 y en la ficha.

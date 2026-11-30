@@ -1,4 +1,4 @@
-> [BORRADOR] Informe v5 en integración. La sección 3.4 incorpora la tabla de transparencia; las demás secciones conservan el texto base para su revisión en I5.
+> [BORRADOR] Informe v5 en integración. Las secciones 3.4 y 5 incorporan las fuentes y los resultados. La integración editorial y las declaraciones siguen en revisión.
 
 # UNIVERSIDAD NACIONAL DE SAN AGUSTÍN DE AREQUIPA
 
@@ -31,7 +31,7 @@
 | 2. Estado del arte | **Parcial** | Búsqueda sistemática (Scopus, IEEE Xplore, ACM), PRISMA y marcas «\[verificar]» | Santiago |
 | 3. Metodología | Completa en diseño; entorno Docker y prueba de humo añadidos | 3.9 depende de la fase F0 (modelo y runtime); ratificar mezcla de duplicados (D-3) | Santiago, Paolo |
 | 4. Propuesta y prototipo | Completa en diseño; servidor MCP **verificado** (19/19) | Cliente MCP por stdio (F2) y grafo (F3); actualizar 4.6, 4.7 y 4.9 | Piero, Gabriel |
-| 5. Resultados y validación funcional | **Estructura lista; 5.2 y 5.2.1 con datos reales** | Corridas F5 a F7; completar las celdas \[POR EJECUTAR] restantes | Paolo |
+| 5. Resultados y validación funcional | Corridas S y C integradas | Completar las mediciones declaradas en 5.2 y 5.3 | Paolo |
 | 6. Discusión | **Por desarrollar** | Redactar con resultados; 6.4 ya tiene borrador | Joe, Santiago |
 | 7. Conclusiones | Esqueleto condicional | Confirmar cada conclusión contra su criterio de aceptación | Joe |
 | 8. Trabajo futuro | Completa (núcleo) | Priorizar con el docente | Equipo |
@@ -591,49 +591,68 @@ El detalle de fases, responsables y criterios de salida está en plan_prototipo_
 
 ## 5. RESULTADOS Y VALIDACIÓN FUNCIONAL
 
-Esta sección está estructurada y **sin cifras de resultados**: las celdas \[POR EJECUTAR] se llenan con las corridas F6 y F7 (plan_prototipo_gesiti.md). Las cifras que la v3 presentaba como metas (latencia de $1.24$ s, exactitud de $98.4\%$, sensibilidad de $98.0\%$, $1.1\%$ de exclusión errónea y $2,900$ exp/s) se eliminaron; tampoco se conservan los valores de la línea base de la v3 (14.5 minutos, $87.2\%$, $9.4\%$), porque no tenían una medición ni una fuente que los respaldara (véase el Anexo A).
+Esta sección presenta las corridas S y C por separado y usa las decisiones de referencia de cada lote. Los intervalos son descriptivos. [Corridas y análisis](../../04_Evidencia/I4/I4-3.txt)
 
 ### 5.1 Caracterización de la problemática: línea base de reglas
 
-**Descripción de la línea base** *(a documentar con precisión al implementarla, fase F6)*: procedimiento de reglas sin modelo de lenguaje que (a) calcula la puntuación con el baremo sobre el perfil declarado, (b) detecta duplicidad solo por coincidencia **exacta** de identificador en el padrón histórico dentro de la ventana de 6 meses y (c) no compara el perfil declarado con el registrado, o lo hace con una regla simple declarada. Los indicadores dependen de estas reglas, por lo que se documentan junto con los resultados. El tiempo de la línea base es **tiempo de máquina**; no representa el tiempo de un operador humano, que no se mide en este trabajo \[TF].
+La línea base calcula el puntaje con el perfil declarado y coteja el identificador exacto contra subsidios activos en la ventana especificada por el manifiesto. Los tiempos se miden en máquina. Las proporciones y los intervalos corresponden al lote identificado en cada tabla. [Línea base](../../04_Evidencia/I3/I3-2.txt)
 
-| Indicador | Línea base | Observación |
-| --- | --- | --- |
-| C1. Exactitud global ($n=1,000$) | \[POR EJECUTAR] (IC 95 %: \[POR EJECUTAR]) | Mide fidelidad al baremo |
-| C2. Sensibilidad de duplicidad ($D=100$) | \[POR EJECUTAR] (IC 95 %: \[POR EJECUTAR]) | Véase el desglose por tipo |
-| C3. Tasa de Exclusión Errónea ($n_{eleg}$ = \[POR EJECUTAR]) | \[POR EJECUTAR] | Hogares elegibles rechazados |
-| C4. Error en casos límite ($n=150$) | \[POR EJECUTAR] | Puntuación a $\pm0.03$ del umbral |
-| Inconsistencias no señaladas (de 50) | \[POR EJECUTAR] | Depende de la regla (c) |
+**Fuente S.**
 
-**Sensibilidad de duplicidad por tipo de duplicado** *(fila «ambos con error» solo si D-3 la incluye)*:
+| Indicador | Línea base |
+| --- | --- |
+| C1. Exactitud global | 900/1000 (90.00%; IC 95 % [87.97%, 91.79%]) |
+| C2. Sensibilidad de duplicidad | 50/100 (50.00%; IC 95 % [39.83%, 60.17%]) |
+| C3. Tasa de exclusión errónea | 0/447 (0.00%; IC 95 % [0.00%, 0.82%]) |
+| C4. Error en casos límite | 0/150 (0.00%; IC 95 % [0.00%, 2.43%]) |
+| Inconsistencias no señaladas | 50/50 (100.00%; IC 95 % [92.89%, 100.00%]) |
 
-| Tipo de duplicado | Casos | Detectados por la línea base | Detectados por el prototipo |
+**Duplicidad por tipo**
+
+| Tipo | Casos | Línea base | Prototipo |
 | --- | --- | --- | --- |
-| Exacto | \[POR EJECUTAR] | \[POR EJECUTAR] | \[POR EJECUTAR] |
-| DNI con error | \[POR EJECUTAR] | \[POR EJECUTAR] | \[POR EJECUTAR] |
-| Apellido con error | \[POR EJECUTAR] | \[POR EJECUTAR] | \[POR EJECUTAR] |
-| DNI y apellido con error | \[POR EJECUTAR] | \[POR EJECUTAR] | \[POR EJECUTAR] |
+| Exacto | 40 | 40/40 (100.00%; IC 95 % [91.19%, 100.00%]) | 40/40 (100.00%; IC 95 % [91.19%, 100.00%]) |
+| DNI con error | 33 | 0/33 (0.00%; IC 95 % [0.00%, 10.58%]) | 33/33 (100.00%; IC 95 % [89.42%, 100.00%]) |
+| Apellido con error | 10 | 10/10 (100.00%; IC 95 % [69.15%, 100.00%]) | 10/10 (100.00%; IC 95 % [69.15%, 100.00%]) |
+| DNI y apellido con error | 17 | 0/17 (0.00%; IC 95 % [0.00%, 19.51%]) | 1/17 (5.88%; IC 95 % [0.15%, 28.69%]) |
 
-**Cómo leer estos indicadores.** Muestran los **modos de falla** de un cotejo exacto bajo condiciones controladas e inyectadas por los autores; no estiman la prevalencia del problema en sistemas reales. La magnitud del problema en la práctica solo puede apoyarse en fuentes primarias, y las cifras de la sección 1.3 siguen \[PENDIENTE-FUENTE].
+[Matrices y tablas completas de S](../../04_Evidencia/I4/tablas_S.md)
+
+**Fuente C.**
+
+| Indicador | Línea base |
+| --- | --- |
+| C1. Exactitud global | 900/1000 (90.00%; IC 95 % [87.97%, 91.79%]) |
+| C2. Sensibilidad de duplicidad | 50/100 (50.00%; IC 95 % [39.83%, 60.17%]) |
+| C3. Tasa de exclusión errónea | 0/170 (0.00%; IC 95 % [0.00%, 2.15%]) |
+| C4. Error en casos límite | 0/150 (0.00%; IC 95 % [0.00%, 2.43%]) |
+| Inconsistencias no señaladas | 50/50 (100.00%; IC 95 % [92.89%, 100.00%]) |
+
+**Duplicidad por tipo**
+
+| Tipo | Casos | Línea base | Prototipo |
+| --- | --- | --- | --- |
+| Exacto | 40 | 40/40 (100.00%; IC 95 % [91.19%, 100.00%]) | 40/40 (100.00%; IC 95 % [91.19%, 100.00%]) |
+| DNI con error | 33 | 0/33 (0.00%; IC 95 % [0.00%, 10.58%]) | 33/33 (100.00%; IC 95 % [89.42%, 100.00%]) |
+| Apellido con error | 10 | 10/10 (100.00%; IC 95 % [69.15%, 100.00%]) | 10/10 (100.00%; IC 95 % [69.15%, 100.00%]) |
+| DNI y apellido con error | 17 | 0/17 (0.00%; IC 95 % [0.00%, 19.51%]) | 3/17 (17.65%; IC 95 % [3.80%, 43.43%]) |
+
+[Matrices y tablas completas de C](../../04_Evidencia/I4/tablas_C.md)
 
 ### 5.2 Verificación de propiedades de diseño
 
-| Propiedad | Indicador | Pruebas (test_mcp_zones.py) | Estado |
-| --- | --- | --- | --- |
-| Zona A de solo lectura | V1 | test_zona_a_no_puede_escribir, test_zona_a_lectura_funciona | Verificada (19 de 19, 2-nov-2026) |
-| Rechazo de PII y de formatos inválidos | V4 (puerta de entrada) | test_rechaza_pii_y_formatos_invalidos, test_rechaza_pii_en_campos_de_texto, test_hash_con_ocho_digitos_no_es_falso_positivo | Verificada |
-| Detección de duplicado por hash_alt | C2 | test_check_subsidio_detecta_por_hash_alt | Verificada |
-| Idempotencia y una reserva por expediente | V2 | test_reserve_ok_e_idempotente, test_un_expediente_una_reserva, test_clave_idempotencia_reutilizada_en_otro_expediente | Verificada |
-| Doble confirmación | V2 | test_token_invalido, test_token_de_otro_expediente_no_sirve, test_revalidacion_bloquea_no_elegible_aun_con_token_valido | Verificada |
-| Integridad bajo concurrencia | V3 | test_stock_nunca_negativo_bajo_concurrencia (10 hilos, stock 3) | Verificada |
-| Trazabilidad sin PII | V5 | test_bitacora_firmada_sin_pii | Verificada |
-| Ausencia de PII en *prompts* del LLM | V4 | Auditoría de canarios con prueba de control | \[POR EJECUTAR] (F5) |
-| Ejecución completa del grafo | V6 | Prueba e2e sobre el lote | \[POR EJECUTAR] (F3, F7) |
-| Guardarraíl y salida estructurada | V7, V8, V9 | Registro de la corrida | \[POR EJECUTAR] (F4, F7) |
+| Propiedad | Indicador | Evidencia y resultado |
+| :--- | :--- | :--- |
+| Zona de consulta de solo lectura | V1 | Pasaron las pruebas de permisos de SQLite en Docker. |
+| Idempotencia y doble confirmación | V2 | Pasaron las pruebas de reintento, reserva única e invalidación de tokens. |
+| Inventario bajo concurrencia | V3 | Pasó la prueba con hilos sobre SQLite. |
+| Canarios en entradas del modelo y argumentos MCP | V4 | Fuente S: 0/31.684 tokens léxicos. Fuente C: 0/26.662. El control positivo detectó el canario inyectado. |
+| Trazabilidad firmada | V5 | Pasó la prueba unitaria de bitácora firmada sin PII. La completitud de firmas para las dos corridas queda [POR EJECUTAR]. |
+| Ejecución completa | V6 | S: 1.000/1.000 expedientes con decisión válida. C: 1.000/1.000. |
+| Discrepancia entre modelo y guardarraíl | V7 | S: 0/1.000. C: 0/1.000. El control deliberado registró 4/4 discrepancias y conservó la decisión determinista. |
+| Salida estructurada y justificación | V8, V9 | Los contadores independientes de fallos de esquema y de justificaciones con traza completa quedan [POR EJECUTAR]. |
 
-Las 19 pruebas del servidor se ejecutaron en el contenedor Docker del equipo y aprobaron (19 passed, 2 de noviembre de 2026; Python 3.11, pytest 9.2.0, SDK de MCP rama 2.x; **registrar la versión exacta del SDK**). La prueba de concurrencia usa hilos dentro de un mismo proceso sobre SQLite; no demuestra el comportamiento con varios procesos ni con otro motor de base de datos \[TF].
-
-**Resultado de V4** *(completar tras F5)*: \$k = $ \[POR EJECUTAR] canarios sobre \$N = $ \[POR EJECUTAR] tokens auditados; límite superior exacto del $95\%$ = \[POR EJECUTAR]; prueba de control: \[POR EJECUTAR].
+Las pruebas del servidor forman parte de la regresión ejecutada en Docker. La prueba de concurrencia usa hilos en un proceso con SQLite. El alcance medido de V4 son las coincidencias con el corpus de canarios del lote en las entradas registradas. Ante cero coincidencias, el límite binomial exacto unilateral al 95 % es 0,009455 % en S y 0,011235 % en C sobre los tokens léxicos auditados. [Pruebas del servidor](../../04_Evidencia/I2/I2-3.txt) · [Control del guardarraíl](../../04_Evidencia/I2/I2-4.txt) · [Control de canarios](../../04_Evidencia/I3/I3-1.txt) · [Mediciones por fuente](../../04_Evidencia/I5/mediciones_operativas.txt)
 
 ### 5.2.1 Prueba de humo de la ruta determinista (sin LLM)
 
@@ -654,40 +673,54 @@ Los 16 errores son duplicados con DNI y apellido erróneos que se aprobaron (REC
 
 **Cómo leer este resultado.** Confirma la integración del flujo y sirve de referencia que el grafo con LLM debe reproducir. **No** es el resultado C1 a C4 del prototipo ni de la línea base: no usa modelo, la referencia es circular (3.4) y la tolerancia de inconsistencia es una propuesta. La coincidencia numérica de $98.4\%$ con la meta† de la v3 es fortuita y no debe interpretarse como cumplimiento de ninguna meta.
 
-### 5.3 Comportamiento operativo del prototipo (descriptivo)
+### 5.3 Comportamiento operativo del prototipo
 
-| Indicador | Resultado |
-| --- | --- |
-| Configuración (hardware, modelo, cuantización, runtime, versiones) | \[POR EJECUTAR] |
-| $T_{proc}$ por expediente, media $\pm$ DE (s) | \[POR EJECUTAR] |
-| Mediana / P95 / P99 (s) | \[POR EJECUTAR] |
-| Proporción de expedientes con $T_{proc}\le3.0 s$ (meta de diseño RNF02) | \[POR EJECUTAR] |
-| Llamadas MCP por expediente (media) | \[POR EJECUTAR] |
-| Tokens de entrada y salida por expediente (media) | \[POR EJECUTAR] |
-| V6. Tasa de ejecución completa | \[POR EJECUTAR] |
-| V7. Tasa de discrepancia LLM frente a ruta determinista | \[POR EJECUTAR] |
-| V8. Tasa de fallo de salida estructurada | \[POR EJECUTAR] |
-| V9. Completitud de la justificación | \[POR EJECUTAR] |
+Las dos corridas usaron el mismo commit, Docker, Python 3.11.18, MCP 2.3.0, LangGraph 1.2.24, `MockLLM` y el cliente MCP por `stdio`. El tiempo por expediente incluye el registro local de entradas. La ficha de hardware de la corrida queda [POR EJECUTAR]. Las métricas de tokens de entrada y salida de un modelo real y de cuantización quedan [TF]. [Corrida S](../../04_Evidencia/I4/I4-1.txt) · [Corrida C](../../04_Evidencia/I4/I4-2.txt)
 
-El *throughput* no se mide en este trabajo: exige declarar la concurrencia y se plantea como trabajo futuro con Locust \[TF].
+| Medida | Fuente S | Fuente C |
+| :--- | ---: | ---: |
+| Tiempo medio ± DE (s) | 0,017817 ± 0,013096 | 0,025559 ± 0,028465 |
+| Mediana / P95 / P99 (s) | 0,014350 / 0,032805 / 0,044004 | 0,012750 / 0,087705 / 0,114605 |
+| Expedientes con tiempo de hasta 3,0 s | 1.000/1.000 | 1.000/1.000 |
+| Llamadas MCP registradas por expediente (media) | 2,876 | 2,318 |
+| V6. Decisión válida | 1.000/1.000 | 1.000/1.000 |
+| V7. Discrepancia modelo/guardarraíl | 0/1.000 | 0/1.000 |
+
+Los tiempos se obtuvieron del CSV por fuente. Se usó desviación estándar muestral y percentiles con interpolación lineal. Las mediciones describen la configuración simulada en Docker. Las pruebas de carga quedan [TF]. [Cálculo reproducible](../../04_Evidencia/I5/mediciones_operativas.txt)
 
 ### 5.4 Síntesis descriptiva: línea base y prototipo
 
-Ambos procesaron el mismo lote. La tabla **no** implica contraste de hipótesis.
+Ambas rutas procesaron el mismo lote en cada fuente. Se presentan proporciones e intervalos exactos de Clopper–Pearson al 95 %.
 
-| Indicador | Línea base de reglas | Prototipo |
+**Fuente S.**
+
+| Indicador | Línea base | Prototipo |
 | --- | --- | --- |
-| C1. Exactitud global | \[POR EJECUTAR] | \[POR EJECUTAR] |
-| C2. Sensibilidad de duplicidad ($D=100$) | \[POR EJECUTAR] | \[POR EJECUTAR] |
-| C3. Tasa de Exclusión Errónea | \[POR EJECUTAR] | \[POR EJECUTAR] |
-| C4. Error en casos límite | \[POR EJECUTAR] | \[POR EJECUTAR] |
-| Inconsistencias señaladas (de 50) | \[POR EJECUTAR] | \[POR EJECUTAR] |
+| C1. Exactitud global | 900/1000 (90.00%; IC 95 % [87.97%, 91.79%]) | 984/1000 (98.40%; IC 95 % [97.41%, 99.08%]) |
+| C2. Sensibilidad de duplicidad | 50/100 (50.00%; IC 95 % [39.83%, 60.17%]) | 84/100 (84.00%; IC 95 % [75.32%, 90.57%]) |
+| C3. Tasa de exclusión errónea | 0/447 (0.00%; IC 95 % [0.00%, 0.82%]) | 0/447 (0.00%; IC 95 % [0.00%, 0.82%]) |
+| C4. Error en casos límite | 0/150 (0.00%; IC 95 % [0.00%, 2.43%]) | 0/150 (0.00%; IC 95 % [0.00%, 2.43%]) |
+| Inconsistencias señaladas | 0/50 (0.00%; IC 95 % [0.00%, 7.11%]) | 50/50 (100.00%; IC 95 % [92.89%, 100.00%]) |
+
+[Matrices y tablas completas de S](../../04_Evidencia/I4/tablas_S.md)
+
+**Fuente C.**
+
+| Indicador | Línea base | Prototipo |
+| --- | --- | --- |
+| C1. Exactitud global | 900/1000 (90.00%; IC 95 % [87.97%, 91.79%]) | 986/1000 (98.60%; IC 95 % [97.66%, 99.23%]) |
+| C2. Sensibilidad de duplicidad | 50/100 (50.00%; IC 95 % [39.83%, 60.17%]) | 86/100 (86.00%; IC 95 % [77.63%, 92.13%]) |
+| C3. Tasa de exclusión errónea | 0/170 (0.00%; IC 95 % [0.00%, 2.15%]) | 0/170 (0.00%; IC 95 % [0.00%, 2.15%]) |
+| C4. Error en casos límite | 0/150 (0.00%; IC 95 % [0.00%, 2.43%]) | 0/150 (0.00%; IC 95 % [0.00%, 2.43%]) |
+| Inconsistencias señaladas | 0/50 (0.00%; IC 95 % [0.00%, 7.11%]) | 50/50 (100.00%; IC 95 % [92.89%, 100.00%]) |
+
+[Matrices y tablas completas de C](../../04_Evidencia/I4/tablas_C.md)
 
 ### 5.5 Interpretación y amenazas a la validez
 
 Las lecturas posibles de la tabla 5.4 se redactarán una vez ejecutadas las corridas. Desde ahora se fijan estas restricciones de interpretación:
 
-1. **Datos sintéticos.** Los resultados no se extrapolan a padrones reales.
+1. **Casos controlados.** S es sintética. C usa perfiles de ENAHO con identidades y casos inyectados. Los resultados describen estos lotes y carecen de validez externa sobre padrones de entidades.
 2. **Referencia circular.** La decisión de referencia se deriva del mismo baremo que implementa el prototipo; la exactitud de clasificación mide fidelidad a la regla, no la calidad de la focalización.
 3. **Línea base definida por los autores.** Una línea base débil o fuerte cambia los indicadores; por eso se documenta su regla de decisión.
 4. **Techo de detección de duplicados.** Los duplicados con DNI y apellido erróneos no son detectables por hash; si se incluyen, fijan un límite superior de sensibilidad (informado en el manifiesto). La prueba de humo (5.2.1) mostró 1 de 17 detectado, probablemente por un error de apellido sin efecto real en el generador (por confirmar).
@@ -877,27 +910,27 @@ Se verifica la normalidad de $D_{i}$ (Shapiro-Wilk y gráfico Q-Q). Si se viola,
 
 | Problema | Pregunta / Hipótesis | Objetivo | Variable / Dimensión | Indicador | Método / Instrumento | Resultado esperado |
 | --- | --- | --- | --- | --- | --- | --- |
-| **General:** ineficiencia, lentitud y vulnerabilidad a duplicidades en la calificación y asignación de recursos por fragmentación de datos y procesos manuales | **PI-1:** ¿es posible diseñar e implementar una arquitectura multiagente con MCP que cumpla requisitos de privacidad, integridad y trazabilidad? **PI-2:** ¿qué limitaciones muestra una línea base de reglas con cotejo exacto? **HD1 a HD5** (hipótesis de diseño) | **General:** diseñar, implementar y validar funcionalmente el prototipo, y caracterizar la problemática | **D1** privacidad y seguridad; **D2** integridad y trazabilidad; **D3** operación (descriptiva); **D4** caracterización de la línea base | V1 a V9; $T_{proc}$ (descriptivo); C1 a C4 | Estudio de diseño (DSR); $n=1,000$ sintéticos; pytest; auditoría de canarios; análisis descriptivo con IC exactos | Propiedades V1 a V6 verificadas; indicadores descriptivos y de caracterización reportados \[POR EJECUTAR] |
+| **General:** ineficiencia, lentitud y vulnerabilidad a duplicidades en la calificación y asignación de recursos por fragmentación de datos y procesos manuales | **PI-1:** ¿es posible diseñar e implementar una arquitectura multiagente con MCP que cumpla requisitos de privacidad, integridad y trazabilidad? **PI-2:** ¿qué limitaciones muestra una línea base de reglas con cotejo exacto? **HD1 a HD5** (hipótesis de diseño) | **General:** diseñar, implementar y validar funcionalmente el prototipo, y caracterizar la problemática | **D1** privacidad y seguridad; **D2** integridad y trazabilidad; **D3** operación (descriptiva); **D4** caracterización de la línea base | V1 a V9; $T_{proc}$ (descriptivo); C1 a C4 | Estudio de diseño (DSR); 1.000 expedientes por fuente; pytest; auditoría de canarios; análisis descriptivo con IC exactos | Corridas S y C y resultados de verificación registrados en 5.1–5.4 |
 | **Específico 1:** falta de un flujo de agentes con responsabilidades claras | Los agentes especializados bajo un Supervisor determinista cubren RF01 a RF05 | **OE1:** diseñar arquitectura y flujo de orquestación | Orquestación del grafo | Cobertura de RF; V6 (ejecución completa); V7 | Diseño DSR; pruebas de integración | Grafo de 3 agentes trazable, con guardarraíl |
 | **Específico 2:** acceso a datos sin aislamiento de PII y con escrituras sin control | Las herramientas por zonas y la anonimización perimetral evitan la fuga de PII y las escrituras indebidas (HD1 a HD4) | **OE2:** desarrollar el servidor MCP con capa de anonimización y zonas de privilegio | Interfaz MCP; privacidad y seguridad | V1 a V5 | Auditoría de canarios; pytest | $0$ escrituras en Zona A; $0$ canarios; idempotencia e integridad verificadas |
-| **Específico 3:** ausencia de evidencia sobre el comportamiento del flujo y sobre los modos de falla de un cotejo exacto | HD5 y PI-2 | **OE3:** validar funcionalmente el prototipo y caracterizar la problemática | Operación (D3); caracterización (D4) | $T_{proc}$; V6 a V9; C1 a C4 | Medición con time.perf_counter(); matrices de confusión; IC de Clopper-Pearson | Tablas 5.1 a 5.4 completas \[POR EJECUTAR] |
+| **Específico 3:** ausencia de evidencia sobre el comportamiento del flujo y sobre los modos de falla de un cotejo exacto | HD5 y PI-2 | **OE3:** validar funcionalmente el prototipo y caracterizar la problemática | Operación (D3); caracterización (D4) | $T_{proc}$; V6 a V9; C1 a C4 | Medición con time.perf_counter(); matrices de confusión; IC de Clopper-Pearson | Resultados descriptivos por fuente en 5.1–5.4; pendientes declarados en 5.2 |
 | **Trabajo futuro \[TF]** | $H_{1}$ de la v3 (reducción $\ge80\%$, exactitud y sensibilidad $>95\%$, $0\%$ de PII) | Evaluación cuasiexperimental | VI/VD de la v3 | Contrastes de 8.2 | $t$ pareada, McNemar, binomial exacta, Holm | Requiere línea base humana y $D\ge200$ |
 
 ## FICHA DE VALIDACIÓN DEL PROTOTIPO
 
 | Dimensión | Indicador | Criterio de aceptación | Resultado | Método de medición |
 | --- | --- | --- | --- | --- |
-| **Seguridad** | V1. Escrituras desde Zona A | $=0$ | \[POR EJECUTAR] | pytest de permisos |
-| **Seguridad** | V4. Fuga de PII hacia el LLM | $=0$ canarios, con prueba de control | \[POR EJECUTAR] | Registro de *prompts* y auditor de canarios |
-| **Integridad** | V2. Idempotencia de reserve_stock() | Pasa | \[POR EJECUTAR] | pytest |
-| **Integridad** | V3. Inventario bajo concurrencia | Nunca negativo | \[POR EJECUTAR] | pytest con hilos |
-| **Trazabilidad** | V5. Llamadas con registro firmado sin PII | $=100\%$ | \[POR EJECUTAR] | Revisión de la bitácora |
-| **Operación** | V6. Ejecución completa del grafo | $=100\%$ | \[POR EJECUTAR] | Prueba e2e sobre $n=1,000$ |
-| **Operación** | V7. Discrepancia LLM frente a ruta determinista | Se reporta | \[POR EJECUTAR] | Registro de la corrida |
-| **Operación** | V8. Fallo de salida estructurada | Se reporta | \[POR EJECUTAR] | Registro de la corrida |
-| **Explicabilidad** | V9. Dictámenes con justificación y traza completas | Se reporta | \[POR EJECUTAR] | Completitud del esquema JSON de salida |
-| **Rendimiento (descriptivo)** | $T_{proc}$ por expediente | Meta de diseño RNF02: $\le3.0 s$ | \[POR EJECUTAR] | time.perf_counter() en el orquestador |
-| **Caracterización** | C1 a C4 | Sin umbral (descriptivo) | \[POR EJECUTAR] | Matriz de confusión frente a la decisión de referencia |
+| **Seguridad** | V1. Escrituras desde Zona A | $=0$ | 0 escrituras exitosas en las pruebas de permisos | pytest de permisos |
+| **Seguridad** | V4. Fuga de PII hacia el LLM | $=0$ canarios, con prueba de control | S: 0/31.684; C: 0/26.662; control positivo detectado (5.2) | Registro de *prompts* y auditor de canarios |
+| **Integridad** | V2. Idempotencia de reserve_stock() | Pasa | Pruebas aprobadas (5.2) | pytest |
+| **Integridad** | V3. Inventario bajo concurrencia | Nunca negativo | Prueba con hilos aprobada (5.2) | pytest con hilos |
+| **Trazabilidad** | V5. Llamadas con registro firmado sin PII | $=100\%$ | Firma verificada en prueba unitaria; completitud por lote [POR EJECUTAR] | Revisión de la bitácora |
+| **Operación** | V6. Ejecución completa del grafo | $=100\%$ | S: 1.000/1.000; C: 1.000/1.000 (5.3) | Prueba e2e sobre $n=1,000$ |
+| **Operación** | V7. Discrepancia LLM frente a ruta determinista | Se reporta | S: 0/1.000; C: 0/1.000; control: 4/4 detectadas (5.2) | Registro de la corrida |
+| **Operación** | V8. Fallo de salida estructurada | Se reporta | [POR EJECUTAR] Contador independiente de fallos de esquema | Registro de la corrida |
+| **Explicabilidad** | V9. Dictámenes con justificación y traza completas | Se reporta | [POR EJECUTAR] Conteo de justificaciones con traza completa | Completitud del esquema JSON de salida |
+| **Rendimiento (descriptivo)** | $T_{proc}$ por expediente | Meta de diseño RNF02: $\le3.0 s$ | S: media 0,017817 s; C: 0,025559 s (5.3) | time.perf_counter() en el orquestador |
+| **Caracterización** | C1 a C4 | Sin umbral (descriptivo) | Resultados por fuente con IC exactos (5.1 y 5.4) | Matriz de confusión frente a la decisión de referencia |
 
 ## ANEXO A: REGISTRO DE CAMBIOS DE LA v4
 

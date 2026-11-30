@@ -1,0 +1,28 @@
+Mediciones operativas derivadas de I4 (PowerShell) | 2026-11-29 (America/Lima) | d055d80946ca1f99e086663cdbbc2d78e73956fa | Codex
+
+@'
+import csv, json, math, statistics
+from collections import Counter
+from pathlib import Path
+root=Path("codigo/data/I4")
+for fuente in ("S","C"):
+    with (root/f"results_{fuente}.csv").open(encoding="utf-8",newline="") as f:
+        tiempos=[float(row["t_proto_s"]) for row in csv.DictReader(f)]
+    assert len(tiempos)==1000 and all(math.isfinite(x) and x>=0 for x in tiempos)
+    with (root/"pii"/fuente/"pii_audit.jsonl").open(encoding="utf-8") as f:
+        eventos=Counter(json.loads(linea)["tipo"] for linea in f)
+    pii=json.loads((Path("04_Evidencia/I4")/fuente/"pii.json").read_text(encoding="utf-8"))
+    assert pii["tokens_pii"]==0 and pii["tokens_total"]>0
+    cuantiles=statistics.quantiles(tiempos,n=100,method="inclusive")
+    medidas=dict(media=statistics.mean(tiempos),de=statistics.stdev(tiempos),mediana=statistics.median(tiempos),p95=cuantiles[94],p99=cuantiles[98])
+    print(fuente,json.dumps(dict(tiempos_s={k:round(v,6) for k,v in medidas.items()},
+        hasta_3s=sum(t<=3 for t in tiempos),n=len(tiempos),
+        llamadas_mcp=eventos["herramienta"],media_mcp=eventos["herramienta"]/len(tiempos),
+        pii=pii,limite_pii_pct=round(-100*math.expm1(math.log(0.05)/pii["tokens_total"]),6))))
+'@ | python -B -
+
+Salida completa (código 0):
+S {"tiempos_s": {"media": 0.017817, "de": 0.013096, "mediana": 0.01435, "p95": 0.032805, "p99": 0.044004}, "hasta_3s": 1000, "n": 1000, "llamadas_mcp": 2876, "media_mcp": 2.876, "pii": {"tokens_pii": 0, "tokens_total": 31684}, "limite_pii_pct": 0.009455}
+C {"tiempos_s": {"media": 0.025559, "de": 0.028465, "mediana": 0.01275, "p95": 0.087705, "p99": 0.114605}, "hasta_3s": 1000, "n": 1000, "llamadas_mcp": 2318, "media_mcp": 2.318, "pii": {"tokens_pii": 0, "tokens_total": 26662}, "limite_pii_pct": 0.011235}
+
+Fuentes: CSV y registros auditados de I4-1 e I4-2. La DE es muestral y los cuantiles usan interpolación lineal. El límite unilateral exacto para cero coincidencias es 1 - 0,05^(1/N).
