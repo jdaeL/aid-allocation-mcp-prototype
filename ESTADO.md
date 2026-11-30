@@ -1,6 +1,6 @@
 # ESTADO — Proyecto GESITI
 
-**Última actualización:** 29 de noviembre de 2026, Codex (I4-2) · **Fase técnica actual:** I4 (corridas y resultados) · **Entrega:** lunes 7 de diciembre de 2026
+**Última actualización:** 29 de noviembre de 2026, Codex (I4-3) · **Fase técnica actual:** I4 (corridas y resultados) · **Entrega:** lunes 7 de diciembre de 2026
 
 > Regla: una tarea solo pasa a «Verificado» con evidencia en `04_Evidencia/`.
 
@@ -24,6 +24,7 @@
 | I3-3: ejecutor por lote | CSV con contrato y 1.000 identificadores únicos comprobados por fuente; auditoría opcional integrada | [I3-3.txt](04_Evidencia/I3/I3-3.txt) |
 | I4-1: corrida sobre S | CSV verificado; línea base 900/1000, prototipo 984/1000; 0/31.684 tokens coinciden con canarios | [I4-1.txt](04_Evidencia/I4/I4-1.txt) |
 | I4-2: corrida sobre C | CSV verificado; línea base 900/1000, prototipo 986/1000; 0/26.662 tokens coinciden con canarios | [I4-2.txt](04_Evidencia/I4/I4-2.txt) |
+| I4-3: análisis descriptivo | Tablas 5.1 y 5.4 con intervalos exactos; dos matrices verificadas por fuente | [I4-3.txt](04_Evidencia/I4/I4-3.txt), [S](04_Evidencia/I4/tablas_S.md), [C](04_Evidencia/I4/tablas_C.md) |
 
 ## Resultados previos reportados (2 de noviembre de 2026, Docker en Windows)
 | Qué | Resultado | Evidencia |
@@ -41,7 +42,7 @@
 | I0-1: paquete de traspaso (estos archivos) | L5 | Generado; falta alinear el índice con la carpeta actual |
 
 ## Pendiente (no existe todavía)
-Modelo real (opcional) · análisis descriptivo (I4-3) · informe v5 · diapositivas.
+Modelo real (opcional) · informe v5 · diapositivas.
 
 ## Hallazgos por confirmar
 - El único duplicado «ambos con error» que se detectó (EXP-0563) tenía el `hash_alt` coincidente: hipótesis, la función `typo_apellido` a veces sustituye una letra por la misma. Si se confirma, el techo real de detección es algo mayor que 0.83.
