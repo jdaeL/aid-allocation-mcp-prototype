@@ -17,14 +17,14 @@ Estado: **A** aprobada · **P** propuesta (pendiente de ratificar) · **X** cerr
 ## Decisiones técnicas heredadas
 | ID | Tema | Propuesta | Estado |
 | :--- | :--- | :--- | :--- |
-| D-1 | Hardware y modelo de lenguaje | Decidir con la prueba F0 (L4). Base: modelo local de 7B a 9B; 70B opcional | Abierta |
+| D-1 | Hardware y modelo de lenguaje | Decidir con la prueba F0 (L4). Base: modelo local de 7B a 9B; 70B opcional. Evaluación F0 en equipo L4 (MX110 2 GB VRAM, 8 GB RAM): inviable localmente; se mantiene `MockLLM` y modelo real pasa a TF8 salvo aporte de GPU >= 8 GB | Abierta (cerrada en equipo L4) |
 | D-2 | Rol del LLM | Tres funciones acotadas (elegir herramientas, justificar, señalar inconsistencias) + guardarraíl determinista | P |
 | D-3 | Mezcla de duplicados | `--dup-mix 0.4 0.3 0.1 0.2` | A (provisional) |
 | D-4 | Cantidad de duplicados | 100 | P |
 | D-5 | Tolerancia de inconsistencia | 10 % en ingreso o diferencia de integrantes | A (provisional) |
 | D-6 | Precedencia | Inconsistencia → duplicidad → elegibilidad → asignación | A (implementada en `run_smoke.py`) |
 | D-7 | Línea base | Cotejo exacto por identificador, sin comparar declarado con registrado | P |
-| D-8 | SDK de MCP | Fijar la versión de Docker y registrarla | Abierta |
+| D-8 | SDK de MCP | Fijar la versión de Docker y registrarla (corridas verificadas con MCP 2.3.0; falta `requirements.lock` desde Docker) | Abierta |
 | D-9 | El LLM no es la fuente de la decisión final | Prevalece la ruta determinista | P |
 
 ## Trabajo futuro (declarado en el informe)

@@ -1,0 +1,32 @@
+$os = Get-CimInstance Win32_OperatingSystem; $cpu = Get-CimInstance Win32_Processor; $gpus = Get-CimInstance Win32_VideoController; $vols = Get-Volume | Where-Object DriveLetter; nvidia-smi --query-gpu=name,memory.total,memory.free,driver_version --format=csv,noheader; docker --version | 2026-11-30 (America/Lima) | 2d50c9f3039f5769f4a89c778078c06a25b5f5b0 | Paolo Ramírez Melendres (ejecutado con Antigravity)
+
+Objetivo (F0 / I3-4, carril L4): evaluar el hardware disponible en el equipo de Paolo frente a los requisitos de modelo local (D-1, plan_prototipo_gesiti.md §4.2) y registrar el punto de parada H3.
+
+==============================================================================
+Especificaciones medidas en el equipo (PowerShell + nvidia-smi)
+------------------------------------------------------------------------------
+OS: Microsoft Windows 11 Home Single Language 10.0.22631
+CPU: Intel(R) Core(TM) i7-8565U CPU @ 1.80GHz (4 cores / 8 threads)
+RAM_Total_MB: 8072.2 | RAM_Free_MB: 1102.9
+GPU: Intel(R) UHD Graphics 620 | AdapterRAM_MB: 1024 | Driver: 27.20.100.8729
+GPU: NVIDIA GeForce MX110 | AdapterRAM_MB: 2048 | Driver: 27.21.14.5749
+nvidia-smi --query-gpu=name,memory.total,memory.free,driver_version --format=csv,noheader:
+GeForce MX110, 2048 MiB, 2011 MiB, 457.49
+CUDA Version (nvidia-smi): 11.1
+Disk C: SizeGB=153.43 FreeGB=1.21 (1.89 GB libre tras limpieza de caché)
+Disk D: SizeGB=322.26 FreeGB=26.77
+docker --version: no instalado en este equipo (el comando 'docker' no se reconoce). Subsistema WSL2 Ubuntu disponible.
+
+==============================================================================
+Evaluación frente a la matriz de decisión de F0 (plan_prototipo_gesiti.md §4.2)
+------------------------------------------------------------------------------
+| Opción en plan_prototipo_gesiti.md | Requisito orientativo | Capacidad medida | Veredicto en equipo de Paolo |
+| :--- | :--- | :--- | :--- |
+| Llama-3-70B cuantizado a 4 bits (vLLM) | ~40 GB VRAM o más | 2,048 MiB VRAM (MX110), 8,072 MB RAM | No viable |
+| Modelo 7B–9B cuantizado en GPU | ~5–10 GB VRAM | 2,048 MiB VRAM (MX110) | No viable en GPU |
+| Modelo 7B–9B en CPU | >= 16 GB RAM y espacio libre | 8,072 MB RAM totales (1,103 MB libres) y 1.2–1.9 GB libres en C: | No viable operacionalmente sin degradación severa / falta de holgura |
+| API externa | Ninguna VRAM local | Requiere aprobación explícita del docente y cambio de alcance (no decidido) | Fuera del prototipo local evaluado |
+
+Resultado (I3-4 / H3):
+No se ejecuta la prueba de humo con modelo local de 7B–9B o 70B en este equipo porque la GPU disponible (GeForce MX110, 2 GiB VRAM) y la memoria del sistema (8 GiB RAM) no cubren los requisitos mínimos de la matriz de F0.
+Decisión propuesta para D-1 / H3 en este carril: mantener MockLLM como configuración evaluada en las corridas verificadas (S y C) y declarar la evaluación comparativa con un modelo real y su ficha de latencia/tokens como trabajo futuro [TF8], salvo que otro integrante ejecute F0 en un equipo con GPU dedicada >= 8 GB VRAM.
