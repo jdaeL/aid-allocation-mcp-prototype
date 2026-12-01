@@ -10,6 +10,7 @@
 | :--- | :--- | :--- |
 | I0-1: actualización de `00_INDICE.md` (apoyo técnico) | Índice alineado con la estructura real del repositorio; pendiente `requirements.lock` desde Docker (I0-4) | [00_INDICE.md](00_INDICE.md) |
 | I0-2 (Paolo): verificación de ambiente | Dataset S `447/403/100/50`, `19 passed`, `run_smoke.py` `984/1000`, `demo_bitacora.py` sin PII (en WSL2 Ubuntu Linux; sin Docker en el equipo) | [I0-2_paolo.txt](04_Evidencia/I0/I0-2_paolo.txt) |
+| I0-2 (Piero): verificación de ambiente | `19 passed`, `984/1000` y demostración de bitácora; evidencia incorporada desde `c0c3e7c` | [I0-2_piero.txt](04_Evidencia/I0/I0-2_piero.txt) |
 | I0-3: prueba de lectura del traspaso | El resumen de la sesión coincide con este estado | [I0-3.txt](04_Evidencia/I0/I0-3.txt) |
 | I1-1: descarga de ENAHO 2025 (H1) | Archivos presentes y procedencia registrada | [I1-1.txt](04_Evidencia/I1/I1-1.txt) |
 | I1-2: mapeo de ENAHO 2025 (H2) | Aprobado por el responsable; conteo previo ejecutado | [I1-2.txt](04_Evidencia/I1/I1-2.txt) |
@@ -49,14 +50,14 @@
 ## En curso
 | Tarea | Carril | Nota |
 | :--- | :--- | :--- |
-| I0: verificación del ambiente de los 5 integrantes | Todos | En curso: Piero (`fase/I0-terreno`) y Paolo ([I0-2_paolo.txt](04_Evidencia/I0/I0-2_paolo.txt)) verificados; pendientes Joe, Gabriel y Santiago (puerta G0) |
+| I0-2: verificación de ambiente | Todos | Piero y Paolo verificados. Joe tiene una ejecución asistida pendiente de ratificación. Gabriel y Santiago: conformes para continuar por instrucción de coordinación, con evidencia individual pendiente de archivo. |
 | I0-4: `requirements.lock` desde Docker | L5 / apoyo | Pendiente de generar con `docker compose run --rm app pip freeze` en Python 3.11 |
 | I5-7: revisión cruzada y ensayo | Todos | Revisión de Paolo integrada. Quedan las observaciones de los demás carriles y el ensayo con el guion. |
 
 ## Pendientes de cierre
 
 - **I5-6:** elaboración de las diapositivas finales postergada. El [guion de ocho bloques](07_Presentacion/estructura_contenido_gesiti.md) ya está integrado en `main`.
-- **I0-2:** el reporte de Piero está en `origin/fase/I0-terreno` (`c0c3e7c`), pendiente de integrar en `main`. El de Paolo está archivado en `main`. La [verificación asistida del equipo de coordinación](04_Evidencia/I0/I0-2_entorno_coordinacion.txt) reprodujo los resultados esperados en Docker; falta que Joe ratifique su reporte. Siguen pendientes los reportes de Gabriel y Santiago.
+- **I0-2:** el reporte de Piero queda incorporado en la rama de cierre y el de Paolo está archivado en `main`. La [verificación asistida del equipo de coordinación](04_Evidencia/I0/I0-2_entorno_coordinacion.txt) reprodujo los resultados esperados en Docker; falta que Joe ratifique su reporte. El 30 de noviembre la coordinación indicó registrar a Gabriel y Santiago como conformes para avanzar. Sus salidas de terminal quedan pendientes de archivo.
 - **H6:** aprobación humana del paquete final.
 
 ## Hallazgos por confirmar
@@ -66,7 +67,7 @@
 ## Puertas de control
 | Puerta | Fin de | Condición | Estado |
 | :--- | :--- | :--- | :--- |
-| G0 | Lun 30 nov | 5/5 verificaron el ambiente; ENAHO descargada; prueba de lectura del traspaso OK | 2/5 verificados (Piero en `fase/I0-terreno` y Paolo en [I0-2_paolo.txt](04_Evidencia/I0/I0-2_paolo.txt)); faltan Joe, Gabriel y Santiago; descarga y prueba de lectura verificadas |
+| G0 | Lun 30 nov | 5/5 verificaron el ambiente; ENAHO descargada; prueba de lectura del traspaso OK | Descarga y prueba de lectura verificadas. Ambiente: 2/5 con reporte individual, 1 ejecución asistida pendiente de ratificación y 2 conformidades asumidas para avanzar. Cierre documental pendiente. |
 | G1 | Mié 2 dic | Perfiles C y cliente MCP listos; F1 cerrada | **Cerrada el 30 nov.** [Perfiles C](04_Evidencia/I1/I1-3.txt) y [cliente MCP](04_Evidencia/I2/I2-5.txt) verificados; [F1 v1.1](02_Plan/especificacion_F1_gesiti.md#verificación-y-aprobación) aprobada tras la revisión cruzada de Gabriel y Santiago, según confirmó la coordinación. |
 | G2 | Vie 4 dic | Código congelado; PII corrida; resultados preliminares de S y C | **Cerrada (conforme Piero L2 y Paolo L4):** corridas S y C con commit `4110198`; S reproducida por Piero ([G2-1](04_Evidencia/G2/G2-1_reproduccion_S_piero.txt)) y por Paolo ([G2-3](04_Evidencia/G2/G2-3_reproduccion_S_paolo.txt)); [registro del congelamiento](04_Evidencia/G2/G2-2_registro_congelamiento.md) firmado |
 | G3 | Dom 6 dic | Informe v5 completo | En curso: F0, V5 en S, V8/V9 y revisión de Paolo integrados. Se retiraron las cifras sin respaldo de 1.3. Quedan la revisión bibliográfica, las confirmaciones de Joe, Santiago, Piero y Gabriel, y el ensayo. |
