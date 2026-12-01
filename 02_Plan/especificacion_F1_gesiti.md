@@ -1,6 +1,6 @@
 # F1 — Especificación del orquestador GESITI
 
-**Versión 1.1 · 29 de noviembre de 2026 · Revisada por el autor; pendiente de revisión cruzada**
+**Versión 1.1 · 29 de noviembre de 2026 · Aprobada por revisión cruzada el 30 de noviembre de 2026**
 
 El plan asigna F1 a Piero y la revisión a Gabriel y Santiago. Su criterio de cierre es el documento de diseño aprobado mediante revisión cruzada. La conformidad recibida para I2-5 corresponde a la integración por stdio. [Plan del prototipo](plan_prototipo_gesiti.md)
 
@@ -66,4 +66,6 @@ Contraste de esta especificación con `codigo/orchestrator/` y `run_smoke.py` en
 | Cliente MCP por stdio listo | [I2-5](../04_Evidencia/I2/I2-5.txt) |
 | Comportamiento del diseño | [Esquema](../04_Evidencia/I2/I2-2.txt) · [Corrida](../04_Evidencia/I2/I2-3.txt) · [Desacuerdo deliberado](../04_Evidencia/I2/I2-4.txt) |
 | Observaciones del autor | Resueltas sin cambios de código (sección anterior). |
-| Documento de diseño aprobado | Pendiente de revisión cruzada de Gabriel y Santiago y registro de la conformidad del equipo. |
+| Documento de diseño aprobado | Revisión cruzada de Gabriel y Santiago y conformidad confirmadas por la coordinación del equipo el 30 de noviembre de 2026. |
+
+**Registro de cierre.** La coordinación confirmó en la conversación del proyecto que Gabriel y Santiago revisaron y aprobaron F1 v1.1. No se detallaron observaciones adicionales en esa confirmación. El ajuste de `ERROR` en el contrato de resultados conserva su condición de seguimiento técnico.
