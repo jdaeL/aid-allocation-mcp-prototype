@@ -1,0 +1,42 @@
+/home/paolo/.venvs/gesiti/bin/python -B -W ignore::UserWarning run_batch.py --fuente S --data data --client stdio --tol-ingreso 0.10 --out data/G2_paolo --pii-dir data/G2_paolo/pii/S | 2026-11-30 19:45 (America/Lima) | 2d50c9f3039f5769f4a89c778078c06a25b5f5b0 (código idéntico a 411019885c6b0a1164636249febd77e7c2f533d3 en todo codigo/ excepto analisis_descriptivo.py) | Paolo Ramírez Melendres (ejecutado con Antigravity)
+
+Objetivo: reproducir en el equipo de Paolo la corrida de I4-1 sobre la fuente S con el código congelado en G2 y verificar el diff frente a 4110198.
+Entorno: Windows 11 Home 10.0.22631 · WSL2 Ubuntu (Linux) · Python 3.12.3 (venv en /home/paolo/.venvs/gesiti, sin Docker instalado en este equipo).
+Datos: lote S generado en este equipo con los pasos de ENTORNO.md (ver 04_Evidencia/I0/I0-2_paolo.txt) y las claves de desarrollo de codigo/.env.example; por eso los hashes de entrada y del CSV difieren de I4-1, aunque el archivo ground_truth.csv coincide exactamente (SHA-256 ffc1fcb58b364d484cdd035d1654e70d113bf53283f1d191aca7941f869f327f).
+
+==============================================================================
+Verificación de congelamiento en codigo/ y versiones
+$ git diff --name-status 4110198..HEAD -- codigo/
+------------------------------------------------------------------------------
+A	codigo/analisis_descriptivo.py
+Python 3.12.3 | MCP 2.3.0 | LangGraph 1.2.24 | pydantic 2.14.2 | anyio 4.16.0 | faker 40.63.0 | pytest 9.2.0 | scipy 1.18.1
+
+==============================================================================
+Regresión completa de pruebas unitarias y de integración
+$ /home/paolo/.venvs/gesiti/bin/python -B -W ignore::UserWarning -m pytest -q -p no:cacheprovider test_mcp_zones.py test_orchestrator_state.py test_orchestrator_guardarrail.py
+------------------------------------------------------------------------------
+....................................                                     [100%]
+36 passed in 2.33s
+
+==============================================================================
+Corrida S por cliente stdio
+------------------------------------------------------------------------------
+welfare.db SHA-256 antes:   8496e287ff45560534199a0ddc556ea28c4f9a6ffc6b6d19e4bef33d97ef1352
+Auditoría de PII: {"tokens_pii": 0, "tokens_total": 31684}
+S: 1000 expedientes; salida en data/G2_paolo/results_S.csv
+Discrepancias modelo/guardarraíl: 0
+welfare.db SHA-256 despues: 8496e287ff45560534199a0ddc556ea28c4f9a6ffc6b6d19e4bef33d97ef1352
+
+==============================================================================
+Comparación con ground_truth.csv y tablas descriptivas de S
+------------------------------------------------------------------------------
+columnas: ['exp_id', 't_base_s', 'base_decision', 't_proto_s', 'proto_decision']
+filas: 1000 | exp_id unicos: 1000 | cubre ground truth: True
+base_decision: 900/1000; {"APROBADO": 525, "RECHAZADO_DUPLICADO": 50, "RECHAZADO_NO_ELEGIBLE": 425}
+proto_decision: 984/1000; {"APROBADO": 463, "OBSERVADO_INCONSISTENTE": 50, "RECHAZADO_DUPLICADO": 84, "RECHAZADO_NO_ELEGIBLE": 403}
+ERROR en proto: 0
+results_S.csv SHA-256: a0c28c013fa4d15ed3ea0043e6493b65e44274486e268da095bb6174ea95f6e3
+tablas_S identicas a 04_Evidencia/I4/tablas_S.md: True
+
+Resultado: cumple. Mismas versiones de MCP (2.3.0), LangGraph (1.2.24), pydantic (2.14.2) y anyio (4.16.0); mismas coincidencias y distribución de decisiones en línea base (900/1000) y prototipo (984/1000); 0 ERROR; 0 discrepancias; misma auditoría de PII (0/31.684); tablas descriptivas idénticas a tablas_S.md.
+No reproducido: la fuente C, porque requiere los datos de la ENAHO, que no están en el repositorio.
