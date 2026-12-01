@@ -1,6 +1,6 @@
 # G2 — Registro del congelamiento del código
 
-**Estado:** conforme L2 (Piero); pendiente la conformidad de L4 (Paolo) · preparado el 29 de noviembre de 2026
+**Estado:** conforme L2 (Piero) y L4 (Paolo) · preparado el 29 de noviembre de 2026; conformidad L4 registrada el 30 de noviembre de 2026
 
 ## Qué se congela
 
@@ -33,6 +33,11 @@ El hash del CSV es distinto por dos razones:
 
 La fuente C no se reprodujo, porque requiere los datos de la ENAHO, que no están en el repositorio.
 
+La corrida S también se reprodujo en el equipo de Paolo (WSL2 Ubuntu Linux, Python 3.12.3, MCP 2.3.0, LangGraph 1.2.24, Pydantic 2.14.2, [G2-3](G2-3_reproduccion_S_paolo.txt)) tras verificar que entre `4110198` y `HEAD` únicamente se añadió `codigo/analisis_descriptivo.py`:
+- Coincidencias y distribución de decisiones iguales a I4-1 y G2-1: línea base `900/1000` y prototipo `984/1000`.
+- `0 ERROR`, `0` discrepancias, `0/31.684` tokens de PII, `ground_truth.csv` bit a bit idéntico (`ffc1fcb58b364d484cdd035d1654e70d113bf53283f1d191aca7941f869f327f`) y tablas descriptivas iguales a `04_Evidencia/I4/tablas_S.md`.
+- La fuente C no se reprodujo por no estar los microdatos ENAHO en el repositorio.
+
 ## Regla desde este registro
 
 - Un cambio en `codigo/` que afecte las corridas **invalida I4-1 e I4-2**. Obliga a repetir ambas corridas y a registrar un congelamiento nuevo. Esto aplica a todo `codigo/` menos `analisis_descriptivo.py` y los cambios solo de documentación.
@@ -49,4 +54,4 @@ La fuente C no se reprodujo, porque requiere los datos de la ENAHO, que no está
 | Carril | Persona | Conformidad | Fecha |
 | :--- | :--- | :--- | :--- |
 | L2 | Piero | Conforme, sin cambios | 2026-11-29 |
-| L4 | Paolo | Por confirmar | |
+| L4 | Paolo | Conforme, sin cambios | 2026-11-30 |

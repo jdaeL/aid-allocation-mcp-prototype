@@ -1,0 +1,23 @@
+Verificación V5 (completitud de trazabilidad firmada por lote en S, sin modificar codigo/) | 2026-11-30 19:46 (America/Lima) | 2d50c9f3039f5769f4a89c778078c06a25b5f5b0 (código congelado 4110198) | Paolo Ramírez Melendres (ejecutado con Antigravity)
+
+Motivación: en I4-1 e I4-2, run_batch.py delega en run_graph.ejecutar(), el cual crea audit_log.jsonl dentro de un TemporaryDirectory efímero que se elimina al terminar la función; por ello no quedaron archivos audit_log.jsonl de las corridas originales en 04_Evidencia/I4/. Para verificar V5 sin modificar el código congelado de 4110198, se ejecutó el mismo grafo (construir_grafo + StdioClient + MockLLM) sobre el lote S conservando WELFARE_AUDIT_LOG y la copia temporal de welfare.db.
+
+==============================================================================
+Verificación de completitud, firmas HMAC y ausencia de PII en audit_log_S.jsonl
+------------------------------------------------------------------------------
+Llamadas MCP en pii_audit: 2876
+Registros en audit_log_S.jsonl: 2876
+Completitud V5: 2876/2876 (100.00%)
+Firmas HMAC validas en audit_log: 2876/2876
+Por herramienta: {'check_subsidio': 950, 'get_stock': 463, 'query_padron': 1000, 'reserve_stock': 463}
+Por zona: {'A': 2413, 'B': 463}
+exp_id en claro: 0 | hash_id en claro: 0 | canarios_len>=6: 0
+Reservas en reservas_log: 463/463 aprobados | firmas de reserva validas: 463/463
+
+Nota de comprobación adicional (check_v5.py):
+- El escaneo ingenuo de regex sobre cadenas hexadecimales completas reportó 713 coincidencias numéricas aleatorias de 8 dígitos dentro de firmas/digests hexadecimales (comportamiento ya documentado en mcp_server.py:79).
+- Al verificar los campos no hexadecimales (ts, tool, zona, outcome) con RE_PII: 0 coincidencias.
+- Al verificar coincidencia de tokens contra el corpus pii_canaries.json sobre todos los campos de los 2.876 registros: 0 coincidencias.
+- Ejemplo de registro: {"ts": "2026-12-01T00:45:14.470936+00:00", "tool": "query_padron", "zona": "A", "args_digest": "af257e5381dfc04d", "outcome": "OK", "firma": "3d628721382d1b3fa6ab7f42d5d771739b4207b1535ce3fe4cd29773183477ec"}
+
+Resultado: cumple para el lote S reproducido (2.876/2.876 llamadas MCP firmadas y 463/463 reservas firmadas, 0 PII). Para la fuente C (I4-2), el archivo audit_log.jsonl no se conservó en la corrida original por usar TemporaryDirectory y los microdatos de la ENAHO no están en el repositorio para reejecutar C en este equipo; su trazabilidad queda respaldada por la prueba unitaria de bitácora y la verificación por lote en S.
