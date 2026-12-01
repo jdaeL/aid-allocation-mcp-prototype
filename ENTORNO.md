@@ -5,6 +5,8 @@ Python 3.11 (imagen `python:3.11-slim`), Docker Compose, `pytest` 9.2.0, SDK de 
 
 I2-5 usa AnyIO 4.16.0 para adaptar el cliente asíncrono del SDK a `ToolClient`. La prueba por stdio usó el SDK de MCP 2.3.0.
 
+`codigo/requirements.lock` registra las versiones exactas de la imagen Linux de las corridas con Python 3.11.18, MCP 2.3.0 y LangGraph 1.2.24. Para recrear las dependencias de ese entorno, usar `python -m pip install -r requirements.lock` desde `codigo/` dentro de Linux con Python 3.11. [Captura y verificación](04_Evidencia/I0/I0-4.txt)
+
 ## Variables de entorno (solo nombres; los valores están en `.env`, que no se lee ni se sube)
 `WELFARE_HMAC_KEY` · `WELFARE_SUPERVISOR_KEY` · `WELFARE_AUDIT_KEY` · en Docker: `WELFARE_DB=/data/welfare.db`, `WELFARE_AUDIT_LOG=/data/audit_log.jsonl`
 
