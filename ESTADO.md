@@ -37,6 +37,7 @@
 | I5-3: integrar resultados en v5 | Tablas y medidas por fuente contrastadas; pendientes de V5, V8, V9 y hardware declarados | [I5-3.txt](04_Evidencia/I5/I5-3.txt) |
 | I5-4: secciones de cierre | Resumen y abstract, discusión, conclusiones, borrador de declaraciones, matriz y ficha redactados; confirmaciones de autoría pendientes | [I5-4.txt](04_Evidencia/I5/I5-4.txt) |
 | I5-5: vía A como trabajo futuro | Alcance, trabajo futuro y ética coherentes con AD-02 | [I5-5.txt](04_Evidencia/I5/I5-5.txt) |
+| I5-6: presentación | Ocho diapositivas editables con notas, renderizadas y verificadas | [I5-6.txt](04_Evidencia/I5/I5-6.txt) |
 | I5-7 (revisión Paolo): informe v5, V5/V8/V9, F0 y declaraciones | Secciones 3.9, 4.9, 5.2, 5.3, 9 (Paolo), Matriz y Ficha revisadas y enlazadas; pendientes de otros carriles listados | [I5-7_revision_paolo.txt](04_Evidencia/I5/I5-7_revision_paolo.txt) |
 
 ## Resultados previos reportados (2 de noviembre de 2026, Docker en Windows)
@@ -56,7 +57,7 @@
 
 ## Pendientes de cierre
 
-- **I5-6:** elaboración de las diapositivas finales postergada. El [guion de ocho bloques](07_Presentacion/estructura_contenido_gesiti.md) ya está integrado en `main`.
+- **I5-7:** la [presentación de ocho diapositivas](07_Presentacion/presentacion_gesiti.pptx) está lista para el ensayo grupal.
 - **I0-2:** el reporte de Piero queda incorporado en la rama de cierre y el de Paolo está archivado en `main`. La [verificación asistida del equipo de coordinación](04_Evidencia/I0/I0-2_entorno_coordinacion.txt) reprodujo los resultados esperados en Docker; falta que Joe ratifique su reporte. El 30 de noviembre la coordinación indicó registrar a Gabriel y Santiago como conformes para avanzar. Sus salidas de terminal quedan pendientes de archivo.
 - **H6:** aprobación humana del paquete final.
 
