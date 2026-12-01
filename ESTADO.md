@@ -57,7 +57,7 @@
 
 ## Pendientes de cierre
 
-- **I5-7:** la [presentación de ocho diapositivas](07_Presentacion/presentacion_gesiti.pptx) está lista para el ensayo grupal.
+- **I5-7:** [presentación con la paleta UNSA](07_Presentacion/presentacion_gesiti.pptx) y [guion por integrante](07_Presentacion/guion.md) listos. [Demostración técnica verificada](04_Evidencia/I5/I5-7_demostracion.txt); ensayo oral del equipo pendiente.
 - **I0-2:** el reporte de Piero queda incorporado en la rama de cierre y el de Paolo está archivado en `main`. La [verificación asistida del equipo de coordinación](04_Evidencia/I0/I0-2_entorno_coordinacion.txt) reprodujo los resultados esperados en Docker; falta que Joe ratifique su reporte. El 30 de noviembre la coordinación indicó registrar a Gabriel y Santiago como conformes para avanzar. Sus salidas de terminal quedan pendientes de archivo.
 - **H6:** aprobación humana del paquete final.
 

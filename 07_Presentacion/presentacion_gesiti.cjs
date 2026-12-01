@@ -12,11 +12,14 @@ deck.layout = 'LAYOUT_WIDE';
 deck.author = 'Equipo GESITI 2026B';
 deck.title = 'Arquitectura multiagente con MCP para asistencia social';
 deck.lang = 'es-PE';
-deck.theme = { headFontFace: 'Arial', bodyFontFace: 'Arial', lang: 'es-PE' };
+// Set both variables to the installed UNSA faces when Arcon Light/Bold are available.
+const bodyFace = process.env.GESITI_FONT_LIGHT || 'Arial';
+const headingFace = process.env.GESITI_FONT_BOLD || 'Arial';
+deck.theme = { headFontFace: headingFace, bodyFontFace: bodyFace, lang: 'es-PE' };
 
 const C = {
-  bg: 'F7F5EF', ink: '162B32', muted: '43585C', line: 'BAC7CA',
-  accent: '006B63', light: '79D5C2', white: 'FFFFFF', soft: 'DDECE9', dark: '103039',
+  bg: 'FAF9F8', ink: '141E42', muted: '525252', line: '999999',
+  accent: '5E151D', light: 'F0C4C9', white: 'FFFFFF', soft: 'F4E9EA', dark: '141E42',
 };
 const W = 13.333333;
 const H = 7.5;
@@ -24,8 +27,10 @@ const M = 0.76;
 
 function text(slide, s, x, y, w, h, opt = {}) {
   slide.addText(s, {
-    x, y, w, h, margin: 0, breakLine: false, valign: 'mid', fontFace: 'Arial',
+    x, y, w, h, margin: 0, breakLine: false, valign: 'mid',
     fontSize: 20, color: C.ink, ...opt,
+    fontFace: opt.bold ? headingFace : bodyFace,
+    bold: Boolean(opt.bold && headingFace === bodyFace),
   });
 }
 function line(slide, x1, y1, x2, y2, color = C.line, width = 1) {
@@ -57,8 +62,8 @@ function notes(s, content) {
   text(s, 'Arquitectura multiagente con MCP\npara asistencia social', M, 1.3, 11.5, 1.75,
     { fontSize: 44, color: C.white, bold: true });
   text(s, 'Validación funcional de la focalización y la reserva de recursos', M, 3.28, 11.7, 0.48,
-    { fontSize: 20, color: 'CFDFDD' });
-  line(s, M, 4.32, W - M, 4.32, '52777B');
+    { fontSize: 20, color: C.white });
+  line(s, M, 4.32, W - M, 4.32);
   text(s, '¿Cómo verificar un expediente y autorizar la reserva con trazabilidad?', M, 4.67, 11.7, 0.64,
     { fontSize: 23, bold: true, color: C.light });
   text(s, 'Joe Flores · Santiago Callocondo · Piero Mejía · Gabriel Llerena · Paolo Ramírez',
@@ -150,14 +155,15 @@ function notes(s, content) {
   s.addTable(rows.map((r, i) => r.map((v, j) => ({
     text: v,
     options: {
-      bold: i === 0 || j === 0 || j === 2 || j === 4,
+      fontFace: i === 0 || j === 0 || j === 2 || j === 4 ? headingFace : bodyFace,
+      bold: headingFace === bodyFace && (i === 0 || j === 0 || j === 2 || j === 4),
       color: i === 0 ? C.white : j === 2 || j === 4 ? C.accent : C.ink,
       fill: { color: i === 0 ? C.dark : i === 2 ? C.soft : C.white },
       fontSize: i ? 22 : 14,
     },
   }))), {
     x: M, y: 2.51, w: widths.reduce((a, b) => a + b, 0), colW: widths, rowH: 0.7,
-    fontFace: 'Arial', margin: [0.13, 0.1, 0.13, 0.1], valign: 'mid', align: 'center',
+    fontFace: bodyFace, margin: [0.13, 0.1, 0.13, 0.1], valign: 'mid', align: 'center',
     border: { type: 'none' }, autoPage: false,
   });
   text(s, 'Inconsistencias señaladas por el prototipo: 50/50 en cada fuente.',
@@ -192,7 +198,7 @@ function notes(s, content) {
     { fontSize: 34, bold: true, color: C.white });
   text(s, 'El Supervisor mantuvo las decisiones del flujo local y los dos lotes mostraron los límites del cotejo exacto.',
     M, 1.63, 11.7, 1.35, { fontSize: 29, bold: true, color: C.white });
-  line(s, M, 3.42, W - M, 3.42, '52777B');
+  line(s, M, 3.42, W - M, 3.42);
   text(s, 'Demostración', M, 3.84, 5.4, 0.36, { fontSize: 21, bold: true, color: C.light });
   text(s, 'Expediente sintético → consultas MCP → dictamen → reserva cuando corresponde.',
     M, 4.44, 5.45, 1.13, { fontSize: 19, color: C.white, valign: 'top' });

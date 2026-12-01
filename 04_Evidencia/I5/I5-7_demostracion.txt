@@ -1,0 +1,73 @@
+Ensayo técnico de la demostración (PowerShell) | 2026-11-30 (America/Lima) | a4d9bb4 + guion de exposición | Codex
+
+docker run --rm --network none gesiti-prototipo:entrega sh -ec 'python -W ignore::UserWarning generate_dataset.py --n 1000 --n-dup 100 --seed 42 --dup-mix 0.4 0.3 0.1 0.2 --out /tmp/S; python -W ignore::UserWarning run_graph.py --llm mock --client stdio --data /tmp/S; python -W ignore::UserWarning demo_bitacora.py --data /tmp/S'
+
+Salida completa (código 0):
+{
+  "n": 1000,
+  "duplicados": 100,
+  "limite": 150,
+  "inconsistentes": 50,
+  "trampas_subsidio_cerrado": 100,
+  "normales_total": 700,
+  "decision": {
+    "APROBADO": 447,
+    "RECHAZADO_NO_ELEGIBLE": 403,
+    "RECHAZADO_DUPLICADO": 100,
+    "OBSERVADO_INCONSISTENTE": 50
+  },
+  "tipos_duplicado": {
+    "exacto": 40,
+    "dni_typo": 33,
+    "apellido_typo": 10,
+    "ambos_typo": 17
+  }
+}
+Techo teórico de sensibilidad (claves hash): 0.83
+Procesados: 1000
+Coincidencias con ground truth: 984/1000
+Discrepancias modelo/guardarraíl: 0
+  APROBADO: 463
+  OBSERVADO_INCONSISTENTE: 50
+  RECHAZADO_DUPLICADO: 84
+  RECHAZADO_NO_ELEGIBLE: 403
+Expediente de la demo: EXP-0002 (hash_id 56092018…)
+
+>> Zona A  query_padron(hash_id)
+   {"encontrado": true, "quintil_pobreza": 1, "ingreso_mensual_estimado": 691.0, "carga_familiar": 4, "discapacidad_flag": 0, "zona_geografica": "Sector_Norte"}
+
+>> Zona A  check_subsidio(hash_id, hash_alt)
+   {"subsidio_vigente": false, "ultimo_beneficio_fecha": null, "coincidencias": 0, "elegible_normativa": true, "infracciones": 0}
+
+>> Zona A  get_stock(Sector_Norte)
+   {"almacen": "Sector_Norte", "items": [{"item_id": 102, "item": "Canasta Básica Tipo A", "stock_disponible": 1500}]}
+
+>> Defensa de PII: query_padron('12345678') (parece un DNI)
+   {"error": "ARGUMENTO_INVALIDO", "detalle": "hash_id no cumple el formato permitido"}
+
+>> Zona B  reserve_stock (1.ª vez, con token)
+   {"reserva_id": "RES-A713EF3D", "status": "CONFIRMED", "firma": "03bf07de8059f213278963e94dd77ced17735f0f21a62c95967238eaf3dcfd94", "idempotente": false}
+
+>> Zona B  reserve_stock (reintento, misma clave)
+   {"reserva_id": "RES-A713EF3D", "status": "CONFIRMED", "firma": "03bf07de8059f213278963e94dd77ced17735f0f21a62c95967238eaf3dcfd94", "idempotente": true}
+
+>> Zona B  reserve_stock con token falso
+   {"error": "TOKEN_INVALIDO", "detalle": "confirm_token no corresponde a esta solicitud"}
+
+>> Zona A  get_stock tras reservar (stock bajó una sola vez)
+   {"almacen": "Sector_Norte", "items": [{"item_id": 102, "item": "Canasta Básica Tipo A", "stock_disponible": 1499}]}
+
+=== Bitácora firmada (audit_log.jsonl): solo digest de argumentos, sin PII ===
+03:35:58  zona A  query_padron    OK                           digest 4513a7ce3e68e7ab  firma d759399ce4bd…
+03:35:58  zona A  check_subsidio  OK                           digest 596ad0d8c1899863  firma 780ef82fb49b…
+03:35:58  zona A  get_stock       OK                           digest 8d679a7b80a0c811  firma fc62f2940e14…
+03:35:58  zona A  get_stock       OK                           digest 8d679a7b80a0c811  firma 0858215da7f1…
+03:35:58  zona A  query_padron    ERROR:ARGUMENTO_INVALIDO     digest 82201e0938a91953  firma 3475fb748337…
+03:35:58  zona B  reserve_stock   OK                           digest 868985b84be7b434  firma dc87320a5e38…
+03:35:58  zona B  reserve_stock   OK                           digest 868985b84be7b434  firma 36f63b6415f5…
+03:35:58  zona B  reserve_stock   ERROR:TOKEN_INVALIDO         digest f3fb1c5b544726e9  firma e58b866a3b87…
+03:35:58  zona A  get_stock       OK                           digest 8d679a7b80a0c811  firma c33c65f895b7…
+
+¿Aparece el hash_id o el exp_id en claro en la bitácora? NO
+
+Resultado: grafo por stdio y reserva idempotente comprobados. El ensayo oral del equipo sigue pendiente.
