@@ -27,7 +27,7 @@
 | Parte | Estado | Qué falta | Responsable propuesto |
 | --- | --- | --- | --- |
 | Resumen / Abstract | Integrados con las corridas verificadas | Revisión editorial cruzada | Joe |
-| 1. Introducción | Completa en el nuevo alcance | Respaldar o eliminar las cifras de 1.3 \[PENDIENTE-FUENTE] | Santiago, Joe |
+| 1. Introducción | Se retiraron las cifras sin respaldo de 1.3 | Revisión cruzada de fuentes y redacción | Santiago, Joe |
 | 2. Estado del arte | **Parcial** | Búsqueda sistemática (Scopus, IEEE Xplore, ACM), PRISMA y marcas «\[verificar]» | Santiago |
 | 3. Metodología | Completa en diseño; entorno Docker, prueba de humo y evaluación F0 de hardware (L4) añadidos | Ratificar mezcla de duplicados (D-3); F0 de otros equipos opcional | Santiago, Paolo |
 | 4. Propuesta y prototipo | Completa en diseño e implementación con `MockLLM` y `StdioClient` (19/19 servidor, 36/36 regresión) | Cierre formal de F1 (G1) y revisión cruzada | Piero, Gabriel |
@@ -198,15 +198,15 @@ The baseline matched 900 reference decisions in each batch, while the prototype 
 
 ### 1.1 Contexto del problema
 
-Los sistemas de protección y asistencia social en países en desarrollo son el principal mecanismo estatal para amortiguar crisis humanitarias, inseguridad alimentaria y pobreza extrema. Concentrar los beneficios en los hogares más pobres suele ser más equitativo y eficiente en costos que ampliar la cobertura de forma indiscriminada, y la tecnología (macrodatos, IA y aprendizaje automático) puede mejorar la precisión de esa focalización \[1]. Aun así, los modelos de focalización con datos alternativos siguen dependiendo de encuestas o registros oficiales como verdad de referencia \[2]. La gestión de estos programas suele apoyarse en registros distribuidos entre varias dependencias (focalización de hogares, registros civiles, inventarios municipales y padrones de comedores populares) \[PENDIENTE-FUENTE].
+Los sistemas de protección y asistencia social en países en desarrollo ayudan a responder a crisis humanitarias, inseguridad alimentaria y pobreza extrema. Los mecanismos de focalización buscan concentrar los beneficios en los hogares que más los necesitan \[1]. Los modelos que emplean datos alternativos dependen de encuestas o registros para construir o evaluar sus referencias \[2]. Este estudio se centra en la coordinación de tres tareas de un expediente: verificar lo declarado, consultar beneficios previos y controlar la reserva de recursos.
 
 ### 1.2 Problema de investigación
 
-La falta de interoperabilidad dinámica entre fuentes de información produce tiempos elevados de calificación de expedientes, duplicidad en la entrega de beneficios, exclusión errónea de hogares vulnerables (error de Tipo I) e inclusión indebida de receptores no calificados (error de Tipo II). Los funcionarios dedican gran parte de su jornada a cotejos manuales en hojas de cálculo desactualizadas, lo que retrasa la respuesta en momentos de urgencia social.
+La fragmentación de la información plantea un problema de diseño para un flujo de asistencia social. El prototipo debe poder consultar y contrastar los datos pertinentes antes de decidir elegibilidad o autorizar una reserva. En el escenario evaluado, una identificación alterada puede dificultar la detección de un subsidio previo y una diferencia entre lo declarado y el padrón puede requerir revisión.
 
 ### 1.3 Evidencia del problema
 
-Informes de organismos de control y auditorías de programas sociales en América Latina reportarían entre $15\%$ y $25\%$ de padrones con inconsistencias de duplicidad o falta de cruce en tiempo real, y tiempos de evaluación de elegibilidad superiores a 15 días hábiles \[PENDIENTE-FUENTE]. **Estas cifras no cuentan aún con respaldo verificado:** la búsqueda exploratoria no las encontró en fuentes primarias. Antes de la entrega deben sustentarse con informes de la Contraloría, del MIDIS/SISFOH o de organismos multilaterales, o eliminarse.
+El estudio caracteriza las fallas de cotejo exacto mediante casos controlados de duplicidad e inconsistencia. Las corridas muestran qué casos detecta cada ruta frente a la referencia de cada lote. Para estimar la frecuencia de estos problemas o los tiempos de atención en una entidad se requiere una evaluación institucional posterior. [Resultados de la fuente S](../../04_Evidencia/I4/tablas_S.md) · [Resultados de la fuente C](../../04_Evidencia/I4/tablas_C.md)
 
 ### 1.4 Estado actual del conocimiento
 

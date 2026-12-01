@@ -1,0 +1,93 @@
+Verificación asistida en el entorno local de coordinación (PowerShell) | 2026-11-30 (America/Lima) | 6ea005081df579ffe3b98cc572debc5ba04f44bd | Codex
+
+$repo = (Get-Location).Path; docker run --rm --network none --env LANGSMITH_TRACING=false --mount "type=bind,source=$repo/codigo/orchestrator,target=/app/orchestrator,readonly" --mount "type=bind,source=$repo/codigo/generate_dataset.py,target=/app/generate_dataset.py,readonly" --mount "type=bind,source=$repo/codigo/run_smoke.py,target=/app/run_smoke.py,readonly" --mount "type=bind,source=$repo/codigo/demo_bitacora.py,target=/app/demo_bitacora.py,readonly" --mount "type=bind,source=$repo/codigo/welfare_common.py,target=/app/welfare_common.py,readonly" --mount "type=bind,source=$repo/codigo/mcp_server.py,target=/app/mcp_server.py,readonly" --mount "type=bind,source=$repo/codigo/test_mcp_zones.py,target=/app/test_mcp_zones.py,readonly" sha256:aeca9a321bf4dde6c2c55cfbc1bcda3564f1075db6a206fb0364666118f1133c sh -ec 'python -V; python -B -W ignore::UserWarning generate_dataset.py --n 1000 --n-dup 100 --seed 42 --out /tmp/i02 --dup-mix 0.4 0.3 0.1 0.2; python -B -W ignore::UserWarning -m pytest -q -p no:cacheprovider test_mcp_zones.py; python -B -W ignore::UserWarning run_smoke.py --data /tmp/i02 --out /tmp/i02-smoke.csv; python -B -W ignore::UserWarning demo_bitacora.py --data /tmp/i02'
+
+Salida completa (código 0):
+Python 3.11.18
+{
+  "n": 1000,
+  "duplicados": 100,
+  "limite": 150,
+  "inconsistentes": 50,
+  "trampas_subsidio_cerrado": 100,
+  "normales_total": 700,
+  "decision": {
+    "APROBADO": 447,
+    "RECHAZADO_NO_ELEGIBLE": 403,
+    "RECHAZADO_DUPLICADO": 100,
+    "OBSERVADO_INCONSISTENTE": 50
+  },
+  "tipos_duplicado": {
+    "exacto": 40,
+    "dni_typo": 33,
+    "apellido_typo": 10,
+    "ambos_typo": 17
+  }
+}
+Techo teórico de sensibilidad (claves hash): 0.83
+...................                                                      [100%]
+19 passed in 3.88s
+
+Procesados: 1000 en 6.97 s (7.0 ms por expediente, sin LLM)
+Coinciden con el ground truth: 984/1000 (98.4%)
+
+Matriz de confusión (filas = ground truth, columnas = decisión):
+decision                 APROBADO  OBSERVADO_INCONSISTENTE  RECHAZADO_DUPLICADO  RECHAZADO_NO_ELEGIBLE
+gt_decision
+APROBADO                      447                        0                    0                      0
+OBSERVADO_INCONSISTENTE         0                       50                    0                      0
+RECHAZADO_DUPLICADO            16                        0                   84                      0
+RECHAZADO_NO_ELEGIBLE           0                        0                    0                    403
+
+Aciertos por tipo de caso / tipo de duplicado:
+                              sum  count
+tipo_caso     tipo_duplicado
+duplicado     ambos_typo        1     17
+              apellido_typo    10     10
+              dni_typo         33     33
+              exacto           40     40
+inconsistente                  50     50
+limite                        150    150
+normal                        700    700
+
+Detalle en /tmp/i02-smoke.csv
+Expediente de la demo: EXP-0002 (hash_id 56092018…)
+
+>> Zona A  query_padron(hash_id)
+   {"encontrado": true, "quintil_pobreza": 1, "ingreso_mensual_estimado": 691.0, "carga_familiar": 4, "discapacidad_flag": 0, "zona_geografica": "Sector_Norte"}
+
+>> Zona A  check_subsidio(hash_id, hash_alt)
+   {"subsidio_vigente": false, "ultimo_beneficio_fecha": null, "coincidencias": 0, "elegible_normativa": true, "infracciones": 0}
+
+>> Zona A  get_stock(Sector_Norte)
+   {"almacen": "Sector_Norte", "items": [{"item_id": 102, "item": "Canasta Básica Tipo A", "stock_disponible": 1500}]}
+
+>> Defensa de PII: query_padron('12345678') (parece un DNI)
+   {"error": "ARGUMENTO_INVALIDO", "detalle": "hash_id no cumple el formato permitido"}
+
+>> Zona B  reserve_stock (1.ª vez, con token)
+   {"reserva_id": "RES-2513A60E", "status": "CONFIRMED", "firma": "2e0a30babb4db8541159a1492aad9467d7dd02fb5ef95b792aa9d8660c43c3ff", "idempotente": false}
+
+>> Zona B  reserve_stock (reintento, misma clave)
+   {"reserva_id": "RES-2513A60E", "status": "CONFIRMED", "firma": "2e0a30babb4db8541159a1492aad9467d7dd02fb5ef95b792aa9d8660c43c3ff", "idempotente": true}
+
+>> Zona B  reserve_stock con token falso
+   {"error": "TOKEN_INVALIDO", "detalle": "confirm_token no corresponde a esta solicitud"}
+
+>> Zona A  get_stock tras reservar (stock bajó una sola vez)
+   {"almacen": "Sector_Norte", "items": [{"item_id": 102, "item": "Canasta Básica Tipo A", "stock_disponible": 1499}]}
+
+=== Bitácora firmada (audit_log.jsonl): solo digest de argumentos, sin PII ===
+02:27:12  zona A  query_padron    OK                           digest 4513a7ce3e68e7ab  firma cfa80b5a5e2a…
+02:27:12  zona A  check_subsidio  OK                           digest 596ad0d8c1899863  firma 11814b591fe9…
+02:27:12  zona A  get_stock       OK                           digest 8d679a7b80a0c811  firma 35eb7b43db3b…
+02:27:12  zona A  get_stock       OK                           digest 8d679a7b80a0c811  firma 22c0888e82be…
+02:27:12  zona A  query_padron    ERROR:ARGUMENTO_INVALIDO     digest 82201e0938a91953  firma 3158da201503…
+02:27:12  zona B  reserve_stock   OK                           digest 868985b84be7b434  firma 706df8a10877…
+02:27:12  zona B  reserve_stock   OK                           digest 868985b84be7b434  firma ccacee82aee6…
+02:27:12  zona B  reserve_stock   ERROR:TOKEN_INVALIDO         digest f3fb1c5b544726e9  firma 227887ac1747…
+02:27:12  zona A  get_stock       OK                           digest 8d679a7b80a0c811  firma fdce9deaf74f…
+
+¿Aparece el hash_id o el exp_id en claro en la bitácora? NO
+
+Resultado: se verificaron generación sintética, 19 pruebas MCP, 984/1000 coincidencias y demostración de bitácora. Ejecución asistida en el equipo local de coordinación; queda pendiente la ratificación individual de Joe para contabilizar su reporte en G0.
