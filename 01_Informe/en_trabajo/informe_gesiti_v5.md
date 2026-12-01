@@ -1,4 +1,4 @@
-> [BORRADOR] Informe v5 en integración. Las secciones de datos, resultados y cierre están integradas. La revisión cruzada y la confirmación de declaraciones siguen pendientes.
+> [BORRADOR] Informe v5 en integración. Las secciones de datos, resultados, cierre, hardware F0 (L4), V5 en S y declaraciones de V8/V9 están integradas. Siguen pendientes el respaldo/retiro de cifras de 1.3, el conteo PRISMA y referencias `[verificar]` (secciones 2 y 10), y la confirmación de declaraciones por parte de Joe, Santiago, Piero y Gabriel.
 
 # UNIVERSIDAD NACIONAL DE SAN AGUSTÍN DE AREQUIPA
 
@@ -29,15 +29,15 @@
 | Resumen / Abstract | Integrados con las corridas verificadas | Revisión editorial cruzada | Joe |
 | 1. Introducción | Completa en el nuevo alcance | Respaldar o eliminar las cifras de 1.3 \[PENDIENTE-FUENTE] | Santiago, Joe |
 | 2. Estado del arte | **Parcial** | Búsqueda sistemática (Scopus, IEEE Xplore, ACM), PRISMA y marcas «\[verificar]» | Santiago |
-| 3. Metodología | Completa en diseño; entorno Docker y prueba de humo añadidos | 3.9 depende de la fase F0 (modelo y runtime); ratificar mezcla de duplicados (D-3) | Santiago, Paolo |
-| 4. Propuesta y prototipo | Completa en diseño; servidor MCP **verificado** (19/19) | Cliente MCP por stdio (F2) y grafo (F3); actualizar 4.6, 4.7 y 4.9 | Piero, Gabriel |
-| 5. Resultados y validación funcional | Corridas S y C integradas | Completar las mediciones declaradas en 5.2 y 5.3 | Paolo |
+| 3. Metodología | Completa en diseño; entorno Docker, prueba de humo y evaluación F0 de hardware (L4) añadidos | Ratificar mezcla de duplicados (D-3); F0 de otros equipos opcional | Santiago, Paolo |
+| 4. Propuesta y prototipo | Completa en diseño e implementación con `MockLLM` y `StdioClient` (19/19 servidor, 36/36 regresión) | Cierre formal de F1 (G1) y revisión cruzada | Piero, Gabriel |
+| 5. Resultados y validación funcional | Corridas S y C integradas; V5 verificada sobre S (reproducción G2), F0 hardware documentado y V8/V9 declaradas según F1 | Retención de `audit_log.jsonl` en C (en I4-2 se usó directorio temporal; ENAHO fuera del repo) | Paolo |
 | 6. Discusión | Redactada con resultados y fuentes | Revisión cruzada | Joe, Santiago |
 | 7. Conclusiones | Redactadas por objetivo | Revisión cruzada | Joe |
 | 8. Trabajo futuro | Completa (núcleo) | Priorizar con el docente | Equipo |
-| 9. Declaraciones | Datos, ética y uso de IA redactados | Confirmación de los autores | Joe |
+| 9. Declaraciones | Datos, ética y uso de IA redactados | Confirmada por Paolo (L4); pendiente confirmación de Joe, Santiago, Piero y Gabriel | Joe, Equipo |
 | 10. Referencias | Parcial | Marcas «\[verificar]» | Santiago |
-| Matriz y ficha | Resultados y evidencia vinculados | Revisión cruzada | Joe, Paolo |
+| Matriz y ficha | Resultados, evidencia y Ficha actualizados tras revisión L4 (Paolo) | Revisión cruzada del resto del equipo | Joe, Paolo |
 | Diapositivas (MODO 3) | Pendiente | Generar sobre esta versión | Todos |
 
 ## ÍNDICE
@@ -453,9 +453,9 @@ Para la reproducibilidad, el LLM se ejecuta con temperatura $0$ y semilla fija, 
 
 ### 3.9 Tecnologías utilizadas y justificación
 
-Python 3.11; **LangGraph** \[5] (grafo de estados acíclico con nodos deterministas y llamadas al LLM acotadas); **MCP SDK** sobre JSON-RPC por stdio (versión a fijar); **SQLite** local (PostgreSQL como extensión \[TF]); **Pydantic** para salidas estructuradas; **pytest**; **Faker**; **SciPy** y **statsmodels**.
+Python 3.11 (y verificado con paridad en Python 3.12 bajo WSL2 Linux); **LangGraph** 1.2.24 \[5] (grafo de estados acíclico con nodos deterministas y llamadas al LLM acotadas); **MCP SDK** 2.3.0 sobre JSON-RPC por stdio (con AnyIO 4.16.0); **SQLite** local (PostgreSQL como extensión \[TF]); **Pydantic** 2.14.2 para salidas estructuradas; **pytest**; **Faker**; **SciPy** y **statsmodels**.
 
-**Modelo de lenguaje local: \[DECISIÓN PENDIENTE, fase F0].** El diseño original contemplaba Llama-3-70B cuantizado a 4 bits con vLLM. Su viabilidad depende del hardware disponible, que aún no se ha evaluado. La configuración base prevista es un modelo local de 7B a 9B parámetros con soporte de llamada a herramientas; el de 70B queda como configuración opcional. El modelo, su cuantización y el runtime se declararán aquí una vez cerrada F0, y la elección se reportará como una limitación si el modelo es menor que el planificado.
+**Modelo de lenguaje local y evaluación de hardware (fase F0, carril L4).** El diseño original contemplaba Llama-3-70B cuantizado a 4 bits con vLLM (~40 GB VRAM), y como configuración base prevista un modelo local de 7B a 9B parámetros (~5–10 GB VRAM). La evaluación de hardware en el equipo de L4 (Windows 11, Intel Core i7-8565U, 8 GB RAM, NVIDIA GeForce MX110 de 2.048 MiB VRAM) comprobó que ni el modelo de 70B ni uno de 7B–9B cuantizado caben en la VRAM local ni operan con holgura en CPU con 8 GB de RAM total ([Hardware F0](../../04_Evidencia/I3/I3-4_hardware_paolo.txt)). En consecuencia (D-1, H3), la validación funcional se ejecutó con `MockLLM`, y la evaluación de modelos de lenguaje reales, su cuantización y consumo de tokens quedan declarados como limitación y trabajo futuro (`[TF8]`).
 
 ### 3.10 Método de evaluación y criterios de aceptación
 
@@ -586,12 +586,12 @@ El orquestador se comunica con el servidor MCP por stdio mediante JSON-RPC (RNF0
 | Servidor MCP, Zonas A y B | Implementado y **verificado** | mcp_server.py; 19 de 19 pruebas aprobadas en el contenedor Docker (2-nov-2026) |
 | Entorno Docker y variables de entorno | Implementado | Dockerfile, docker-compose.yml, .env.example |
 | Prueba de humo de la ruta determinista (sin LLM) | Implementada y verificada | run_smoke.py; 984 de 1,000 coinciden con el *ground truth* (5.2.1) |
-| Cliente MCP del orquestador | Pendiente | Fase F2 |
-| Grafo y Supervisor con guardarraíl | Pendiente | Fases F1 a F3 |
-| Integración del modelo local | Pendiente | Fase F4; depende de la evaluación de hardware (F0) |
-| Auditoría de PII sobre *prompts* | Pendiente | Fase F5 |
-| Línea base y generación de results.csv | Pendiente | Fase F6 |
-| Corrida final y captura de resultados | Pendiente | Fase F7 |
+| Cliente MCP del orquestador | Implementado y **verificado** | `StdioClient` en `orchestrator/mcp_client.py`; paridad expediente por expediente en S ([I2-5](../../04_Evidencia/I2/I2-5.txt)) |
+| Grafo y Supervisor con guardarraíl | Implementado y **verificado** | `orchestrator/`; 984/1.000 en S y control deliberado 4/4 ([I2-3](../../04_Evidencia/I2/I2-3.txt), [I2-4](../../04_Evidencia/I2/I2-4.txt)) |
+| Integración del modelo local | No ejecutado (`[TF8]`) | Evaluación F0 en L4: 2.048 MiB VRAM insuficientes para 7B–70B; se evaluó con `MockLLM` ([I3-4](../../04_Evidencia/I3/I3-4_hardware_paolo.txt)) |
+| Auditoría de PII sobre *prompts* | Implementado y **verificado** | `orchestrator/pii_audit.py`; 0 canarios en S y C + control positivo ([I3-1](../../04_Evidencia/I3/I3-1.txt)) |
+| Línea base y generación de results.csv | Implementado y **verificado** | `baseline/run_baseline.py` y `run_batch.py` ([I3-2](../../04_Evidencia/I3/I3-2.txt), [I3-3](../../04_Evidencia/I3/I3-3.txt)) |
+| Corrida final y captura de resultados | Ejecutado con `MockLLM` | Corridas S y C congeladas en el commit `4110198` ([I4-1](../../04_Evidencia/I4/I4-1.txt), [I4-2](../../04_Evidencia/I4/I4-2.txt), [G2-2](../../04_Evidencia/G2/G2-2_registro_congelamiento.md)) |
 
 El detalle de fases, responsables y criterios de salida está en plan_prototipo_gesiti.md.
 
@@ -653,12 +653,12 @@ La línea base calcula el puntaje con el perfil declarado y coteja el identifica
 | Idempotencia y doble confirmación | V2 | Pasaron las pruebas de reintento, reserva única e invalidación de tokens. |
 | Inventario bajo concurrencia | V3 | Pasó la prueba con hilos sobre SQLite. |
 | Canarios en entradas del modelo y argumentos MCP | V4 | Fuente S: 0/31.684 tokens léxicos. Fuente C: 0/26.662. El control positivo detectó el canario inyectado. |
-| Trazabilidad firmada | V5 | Pasó la prueba unitaria de bitácora firmada sin PII. La completitud de firmas para las dos corridas queda [POR EJECUTAR]. |
+| Trazabilidad firmada | V5 | Pasó la prueba unitaria de bitácora firmada sin PII. En reproducción verificada sobre S (commit `4110198`), 2.876/2.876 llamadas MCP (100,00 %) quedaron en `audit_log.jsonl` con firma HMAC válida y 0 PII, más 463/463 reservas firmadas en `reservas_log`. En I4-1 e I4-2 `run_graph.py` usó un directorio temporal que no conservó `audit_log.jsonl` en disco; para C, la retención por lote no se reprodujo por no estar la ENAHO en el repositorio. |
 | Ejecución completa | V6 | S: 1.000/1.000 expedientes con decisión válida. C: 1.000/1.000. |
-| Discrepancia entre modelo y guardarraíl | V7 | S: 0/1.000. C: 0/1.000. El control deliberado registró 4/4 discrepancias y conservó la decisión determinista. |
-| Salida estructurada y justificación | V8, V9 | Los contadores independientes de fallos de esquema y de justificaciones con traza completa quedan [POR EJECUTAR]. |
+| Discrepancia entre modelo y guardarraíl | V7 | S: 0/1.000. C: 0/1.000. Con `MockLLM` este valor es cero por construcción, pues recibe los hechos calculados por la ruta determinista. El control deliberado registró 4/4 discrepancias y conservó la decisión determinista. |
+| Salida estructurada y justificación | V8, V9 | No medibles por separado con `MockLLM` (resolución F1): `MockLLM` construye en Python una propuesta siempre válida y una justificación fija por caso, y `_proponer` registra cualquier `ValidationError` como discrepancia (`V7`). Los contadores independientes de fallos de esquema y trazas completas requieren un modelo real `[TF]`. |
 
-Las pruebas del servidor forman parte de la regresión ejecutada en Docker. La prueba de concurrencia usa hilos en un proceso con SQLite. El alcance medido de V4 son las coincidencias con el corpus de canarios del lote en las entradas registradas. Ante cero coincidencias, el límite binomial exacto unilateral al 95 % es 0,009455 % en S y 0,011235 % en C sobre los tokens léxicos auditados. [Pruebas del servidor](../../04_Evidencia/I2/I2-3.txt) · [Control del guardarraíl](../../04_Evidencia/I2/I2-4.txt) · [Control de canarios](../../04_Evidencia/I3/I3-1.txt) · [Mediciones por fuente](../../04_Evidencia/I5/mediciones_operativas.txt)
+Las pruebas del servidor forman parte de la regresión ejecutada en Docker (y reproducida con las 36 pruebas en el equipo de L4). La prueba de concurrencia usa hilos en un proceso con SQLite. El alcance medido de V4 son las coincidencias con el corpus de canarios del lote en las entradas registradas. Ante cero coincidencias, el límite binomial exacto unilateral al 95 % es 0,009455 % en S y 0,011235 % en C sobre los tokens léxicos auditados. [Pruebas del servidor](../../04_Evidencia/I2/I2-3.txt) · [Control del guardarraíl](../../04_Evidencia/I2/I2-4.txt) · [Control de canarios](../../04_Evidencia/I3/I3-1.txt) · [Trazabilidad V5](../../04_Evidencia/I4/I4-4_trazabilidad_V5_paolo.txt) · [Especificación F1](../../02_Plan/especificacion_F1_gesiti.md) · [Mediciones por fuente](../../04_Evidencia/I5/mediciones_operativas.txt)
 
 ### 5.2.1 Prueba de humo de la ruta determinista (sin LLM)
 
@@ -681,7 +681,7 @@ Los 16 errores son duplicados con DNI y apellido erróneos que se aprobaron (REC
 
 ### 5.3 Comportamiento operativo del prototipo
 
-Las dos corridas usaron el mismo commit, Docker, Python 3.11.18, MCP 2.3.0, LangGraph 1.2.24, `MockLLM` y el cliente MCP por `stdio`. El tiempo por expediente incluye el registro local de entradas. La ficha de hardware de la corrida queda [POR EJECUTAR]. Las métricas de tokens de entrada y salida de un modelo real y de cuantización quedan [TF]. [Corrida S](../../04_Evidencia/I4/I4-1.txt) · [Corrida C](../../04_Evidencia/I4/I4-2.txt)
+Las dos corridas usaron el mismo commit, Docker, Python 3.11.18, MCP 2.3.0, LangGraph 1.2.24, `MockLLM` y el cliente MCP por `stdio`. El tiempo por expediente incluye el registro local de entradas. Las corridas originales I4-1 e I4-2 no archivaron la ficha del equipo Docker integrador; la evaluación de hardware F0 en L4 (Windows 11, Intel Core i7-8565U, 8 GB RAM, NVIDIA GeForce MX110 de 2.048 MiB VRAM) descartó ejecutar un LLM local de 7B–70B en ese equipo y reprodujo S bajo WSL2 Ubuntu con resultados idénticos (900/1.000 base, 984/1.000 prototipo, 0 discrepancias, 0/31.684 PII). Las métricas de tokens de entrada y salida de un modelo real y de cuantización quedan `[TF]`. [Corrida S](../../04_Evidencia/I4/I4-1.txt) · [Corrida C](../../04_Evidencia/I4/I4-2.txt) · [Hardware F0](../../04_Evidencia/I3/I3-4_hardware_paolo.txt) · [Reproducción L4](../../04_Evidencia/G2/G2-3_reproduccion_S_paolo.txt)
 
 | Medida | Fuente S | Fuente C |
 | :--- | ---: | ---: |
@@ -870,12 +870,12 @@ Se verifica la normalidad de $D_{i}$ (Shapiro-Wilk y gráfico Q-Q). Si se viola,
 
 ## 9. DECLARACIONES
 
-- **9.1 Disponibilidad de datos y código.** S se genera con el script del proyecto. C deriva perfiles de la ENAHO 2025 [27], [28] y produce identidades y casos sintéticos. El repositorio de trabajo contiene el código, los comandos y la evidencia agregada, incluidos los manifiestos de las corridas en sus directorios locales. La ubicación pública del código queda **[POR CONFIRMAR POR LOS AUTORES]**. [Procedencia y términos del INEI](../../DATOS.md) · [Evidencia de corridas](../../04_Evidencia/I4/I4-3.txt)
+- **9.1 Disponibilidad de datos y código.** S se genera con el script del proyecto. C deriva perfiles de la ENAHO 2025 [27], [28] y produce identidades y casos sintéticos. El repositorio de trabajo (`https://github.com/jdaeL/aid-allocation-mcp-prototype`) contiene el código, los comandos y la evidencia agregada, incluidos los manifiestos de las corridas en sus directorios locales. Confirmado por Paolo Ramírez Melendres (L4); ratificación de publicación pública por el resto del equipo **[POR CONFIRMAR POR LOS AUTORES]**. [Procedencia y términos del INEI](../../DATOS.md) · [Evidencia de corridas](../../04_Evidencia/I4/I4-3.txt)
 - **9.2 Ética y protección de datos.** El estudio utiliza S y perfiles socioeconómicos de ENAHO en C. Las identidades que procesa el prototipo son sintéticas. La auditoría se realizó sobre las entradas instrumentadas y empleó canarios controlados. La vía A está bloqueada y queda como trabajo futuro [TF3]. Cualquier estudio posterior con padrones de entidades requerirá autorización, aprobación humana y un protocolo de manejo de datos. [Decisión AD-02](../../DECISIONES.md) · [Política de datos](../../DATOS.md)
-- **9.3 Contribuciones.** La distribución de trabajo prevista comprende fundamentación y consolidación, metodología, orquestación, MCP y persistencia, y pruebas y resultados. El detalle final de las contribuciones queda **[POR CONFIRMAR POR LOS AUTORES]**.
-- **9.4 Financiamiento y conflictos de intereses.** Declaración de financiamiento y posibles conflictos **[POR CONFIRMAR POR LOS AUTORES]**.
-- **9.5 Uso de IA generativa.** Se utilizó un asistente de IA para apoyar la implementación, la documentación y la integración del borrador. El prototipo de evaluación empleó un modelo simulado. El texto de divulgación conforme a la política del curso queda **[POR CONFIRMAR POR LOS AUTORES]**.
-- **9.6 Agradecimientos.** Inclusión y redacción final **[POR CONFIRMAR POR LOS AUTORES]**.
+- **9.3 Contribuciones.** La distribución de trabajo prevista comprende fundamentación y consolidación (Joe Flores Choquehuanca), metodología y datos (Santiago Callocondo Garay), orquestación (Piero Mejía Ramos), protocolo MCP, persistencia y PII (Gabriel Llerena Morón), y pruebas, línea base, evaluación de hardware F0, verificación de trazabilidad V5 y resultados (Paolo Sebastián Ramírez Melendres, carril L4 — **confirmado por el autor**). El detalle final de las contribuciones de los demás integrantes queda **[POR CONFIRMAR POR LOS AUTORES]**.
+- **9.4 Financiamiento y conflictos de intereses.** Paolo Ramírez Melendres declara no tener financiamiento externo ni conflictos de intereses; declaración del resto del equipo **[POR CONFIRMAR POR LOS AUTORES]**.
+- **9.5 Uso de IA generativa.** Se utilizó un asistente de IA (entre ellos Antigravity en el carril L4, con revisión y ejecución verificada en equipo local) para apoyar la implementación, la documentación, la verificación de ambiente/trazabilidad y la integración del borrador. El prototipo de evaluación empleó un modelo simulado. Confirmado por Paolo Ramírez Melendres (L4); texto de divulgación final conforme a la política del curso **[POR CONFIRMAR POR LOS AUTORES]**.
+- **9.6 Agradecimientos.** Inclusión y redacción final **[POR CONFIRMAR POR LOS AUTORES]** (sin observaciones adicionales de Paolo Ramírez Melendres).
 
 ## 10. REFERENCIAS (formato IEEE)
 
@@ -943,13 +943,13 @@ La trazabilidad une los objetivos OE1 a OE3 con la arquitectura descrita y los r
 | --- | --- | --- | --- | --- | --- | --- |
 | **General:** ineficiencia, lentitud y vulnerabilidad a duplicidades en la calificación y asignación de recursos por fragmentación de datos y procesos manuales | **PI-1:** ¿es posible diseñar e implementar una arquitectura multiagente con MCP que cumpla requisitos de privacidad, integridad y trazabilidad? **PI-2:** ¿qué limitaciones muestra una línea base de reglas con cotejo exacto? **HD1 a HD5** (hipótesis de diseño) | **General:** diseñar, implementar y validar funcionalmente el prototipo, y caracterizar la problemática | **D1** privacidad y seguridad; **D2** integridad y trazabilidad; **D3** operación (descriptiva); **D4** caracterización de la línea base | V1 a V9; $T_{proc}$ (descriptivo); C1 a C4 | Estudio de diseño (DSR); 1.000 expedientes por fuente; pytest; auditoría de canarios; análisis descriptivo con IC exactos | Corridas S y C y resultados de verificación registrados en 5.1–5.4 |
 | **Específico 1:** falta de un flujo de agentes con responsabilidades claras | Los agentes especializados bajo un Supervisor determinista cubren RF01 a RF05 | **OE1:** diseñar arquitectura y flujo de orquestación | Orquestación del grafo | Cobertura de RF; V6 (ejecución completa); V7 | Diseño DSR; pruebas de integración | Grafo y guardarraíl verificados, con control deliberado de discrepancias (5.2 y 6.3) |
-| **Específico 2:** acceso a datos sin aislamiento de PII y con escrituras sin control | Las herramientas por zonas y la anonimización perimetral evitan la fuga de PII y las escrituras indebidas (HD1 a HD4) | **OE2:** desarrollar el servidor MCP con capa de anonimización y zonas de privilegio | Interfaz MCP; privacidad y seguridad | V1 a V5 | Auditoría de canarios; pytest | Pruebas de permisos, idempotencia e inventario aprobadas; cero coincidencias con canarios en ambos lotes; completitud V5 pendiente (5.2) |
-| **Específico 3:** ausencia de evidencia sobre el comportamiento del flujo y sobre los modos de falla de un cotejo exacto | HD5 y PI-2 | **OE3:** validar funcionalmente el prototipo y caracterizar la problemática | Operación (D3); caracterización (D4) | $T_{proc}$; V6 a V9; C1 a C4 | Medición con time.perf_counter(); matrices de confusión; IC de Clopper-Pearson | Resultados descriptivos por fuente en 5.1–5.4; pendientes declarados en 5.2 |
+| **Específico 2:** acceso a datos sin aislamiento de PII y con escrituras sin control | Las herramientas por zonas y la anonimización perimetral evitan la fuga de PII y las escrituras indebidas (HD1 a HD4) | **OE2:** desarrollar el servidor MCP con capa de anonimización y zonas de privilegio | Interfaz MCP; privacidad y seguridad | V1 a V5 | Auditoría de canarios; pytest | Pruebas de permisos, idempotencia e inventario aprobadas; cero coincidencias con canarios en ambos lotes; V5 verificada al 100 % en reproducción de S y alcance de C declarado (5.2) |
+| **Específico 3:** ausencia de evidencia sobre el comportamiento del flujo y sobre los modos de falla de un cotejo exacto | HD5 y PI-2 | **OE3:** validar funcionalmente el prototipo y caracterizar la problemática | Operación (D3); caracterización (D4) | $T_{proc}$; V6 a V9; C1 a C4 | Medición con time.perf_counter(); matrices de confusión; IC de Clopper-Pearson | Resultados descriptivos por fuente en 5.1–5.4; límites de V8/V9 con `MockLLM` declarados en 5.2 |
 | **Trabajo futuro \[TF]** | $H_{1}$ de la v3 (reducción $\ge80\%$, exactitud y sensibilidad $>95\%$, $0\%$ de PII) | Evaluación cuasiexperimental | VI/VD de la v3 | Contrastes de 8.2 | $t$ pareada, McNemar, binomial exacta, Holm | Requiere línea base humana y $D\ge200$ |
 
 ## FICHA DE VALIDACIÓN DEL PROTOTIPO
 
-Configuración evaluada: modelo simulado, cliente MCP por `stdio` y corridas independientes de S y C. Las condiciones de medición y las comprobaciones pendientes se detallan en 5.2 y 5.3. [Mediciones verificadas](../../04_Evidencia/I5/I5-3.txt)
+Configuración evaluada: modelo simulado (`MockLLM`), cliente MCP por `stdio` y corridas independientes de S y C. Las condiciones de medición, la evaluación F0 de hardware y el alcance de V5, V8 y V9 se detallan en 5.2 y 5.3. [Mediciones verificadas](../../04_Evidencia/I5/I5-3.txt) · [Trazabilidad V5](../../04_Evidencia/I4/I4-4_trazabilidad_V5_paolo.txt) · [Hardware F0](../../04_Evidencia/I3/I3-4_hardware_paolo.txt)
 
 | Dimensión | Indicador | Criterio de aceptación | Resultado | Método de medición |
 | --- | --- | --- | --- | --- |
@@ -957,11 +957,11 @@ Configuración evaluada: modelo simulado, cliente MCP por `stdio` y corridas ind
 | **Seguridad** | V4. Fuga de PII hacia el LLM | $=0$ canarios, con prueba de control | S: 0/31.684; C: 0/26.662; control positivo detectado (5.2) | Registro de *prompts* y auditor de canarios |
 | **Integridad** | V2. Idempotencia de reserve_stock() | Pasa | Pruebas aprobadas (5.2) | pytest |
 | **Integridad** | V3. Inventario bajo concurrencia | Nunca negativo | Prueba con hilos aprobada (5.2) | pytest con hilos |
-| **Trazabilidad** | V5. Llamadas con registro firmado sin PII | $=100\%$ | Firma verificada en prueba unitaria; completitud por lote [POR EJECUTAR] | Revisión de la bitácora |
+| **Trazabilidad** | V5. Llamadas con registro firmado sin PII | $=100\%$ | Prueba unitaria aprobada; reproducción de S: 2.876/2.876 llamadas firmadas (0 PII) y 463/463 reservas; en I4-1/I4-2 `audit_log.jsonl` fue efímero y C no se reprodujo (ENAHO fuera del repo) | Revisión de `audit_log.jsonl` y `reservas_log` |
 | **Operación** | V6. Ejecución completa del grafo | $=100\%$ | S: 1.000/1.000; C: 1.000/1.000 (5.3) | Prueba e2e sobre $n=1,000$ |
-| **Operación** | V7. Discrepancia LLM frente a ruta determinista | Se reporta | S: 0/1.000; C: 0/1.000; control: 4/4 detectadas (5.2) | Registro de la corrida |
-| **Operación** | V8. Fallo de salida estructurada | Se reporta | [POR EJECUTAR] Contador independiente de fallos de esquema | Registro de la corrida |
-| **Explicabilidad** | V9. Dictámenes con justificación y traza completas | Se reporta | [POR EJECUTAR] Conteo de justificaciones con traza completa | Completitud del esquema JSON de salida |
+| **Operación** | V7. Discrepancia LLM frente a ruta determinista | Se reporta | S: 0/1.000; C: 0/1.000 (cero por construcción con `MockLLM`); control: 4/4 detectadas (5.2) | Registro de la corrida |
+| **Operación** | V8. Fallo de salida estructurada | Se reporta | No medible por separado con `MockLLM` (resolución F1); pasa a `[TF]` con modelo real | Registro de la corrida con LLM real |
+| **Explicabilidad** | V9. Dictámenes con justificación y traza completas | Se reporta | No medible con `MockLLM` (justificación fija, resolución F1); pasa a `[TF]` con modelo real | Completitud del esquema JSON de salida |
 | **Rendimiento (descriptivo)** | $T_{proc}$ por expediente | Meta de diseño RNF02: $\le3.0 s$ | S: media 0,017817 s; C: 0,025559 s (5.3) | time.perf_counter() en el orquestador |
 | **Caracterización** | C1 a C4 | Sin umbral (descriptivo) | Resultados por fuente con IC exactos (5.1 y 5.4) | Matriz de confusión frente a la decisión de referencia |
 

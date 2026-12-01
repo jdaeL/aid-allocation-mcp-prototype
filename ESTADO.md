@@ -1,6 +1,6 @@
 # ESTADO — Proyecto GESITI
 
-**Última actualización:** 29 de noviembre de 2026, Codex (I5-5) · **Fase técnica actual:** I5 (informe y diapositivas) · **Entrega:** lunes 7 de diciembre de 2026
+**Última actualización:** 30 de noviembre de 2026, Paolo Ramírez Melendres / Antigravity (I0-2 Paolo, F0/I3-4, G2 conformidad L4, V5 sobre S, I5-7 revisión Paolo) · **Fase técnica actual:** I5 (informe v5 y cierre de puertas) · **Entrega:** lunes 7 de diciembre de 2026
 
 > Regla: una tarea solo pasa a «Verificado» con evidencia en `04_Evidencia/`.
 
@@ -8,6 +8,8 @@
 
 | Tarea | Resultado | Evidencia |
 | :--- | :--- | :--- |
+| I0-1: actualización de `00_INDICE.md` (apoyo técnico) | Índice alineado con la estructura real del repositorio; pendiente `requirements.lock` desde Docker (I0-4) | [00_INDICE.md](00_INDICE.md) |
+| I0-2 (Paolo): verificación de ambiente | Dataset S `447/403/100/50`, `19 passed`, `run_smoke.py` `984/1000`, `demo_bitacora.py` sin PII (en WSL2 Ubuntu Linux; sin Docker en el equipo) | [I0-2_paolo.txt](04_Evidencia/I0/I0-2_paolo.txt) |
 | I0-3: prueba de lectura del traspaso | El resumen de la sesión coincide con este estado | [I0-3.txt](04_Evidencia/I0/I0-3.txt) |
 | I1-1: descarga de ENAHO 2025 (H1) | Archivos presentes y procedencia registrada | [I1-1.txt](04_Evidencia/I1/I1-1.txt) |
 | I1-2: mapeo de ENAHO 2025 (H2) | Aprobado por el responsable; conteo previo ejecutado | [I1-2.txt](04_Evidencia/I1/I1-2.txt) |
@@ -22,14 +24,18 @@
 | I3-1: auditoría de PII con canarios | S: 0/31.684 tokens léxicos coincidentes; control positivo: 1 detectado; `pii.json` generado | [I3-1.txt](04_Evidencia/I3/I3-1.txt) |
 | I3-2: línea base D-7 por identificador exacto | 1.000 decisiones con cobertura completa y cotejo exacto comprobado en cada fuente | [I3-2.txt](04_Evidencia/I3/I3-2.txt) |
 | I3-3: ejecutor por lote | CSV con contrato y 1.000 identificadores únicos comprobados por fuente; auditoría opcional integrada | [I3-3.txt](04_Evidencia/I3/I3-3.txt) |
+| I3-4 / F0 (Paolo): evaluación de hardware | Windows 11, i7-8565U, 8 GB RAM, MX110 (2.048 MiB VRAM); inviable para 7B–70B local; se mantiene `MockLLM` (H3) | [I3-4_hardware_paolo.txt](04_Evidencia/I3/I3-4_hardware_paolo.txt) |
 | I4-1: corrida sobre S | CSV verificado; línea base 900/1000, prototipo 984/1000; 0/31.684 tokens coinciden con canarios | [I4-1.txt](04_Evidencia/I4/I4-1.txt) |
 | I4-2: corrida sobre C | CSV verificado; línea base 900/1000, prototipo 986/1000; 0/26.662 tokens coinciden con canarios | [I4-2.txt](04_Evidencia/I4/I4-2.txt) |
 | I4-3: análisis descriptivo | Tablas 5.1 y 5.4 con intervalos exactos; dos matrices verificadas por fuente | [I4-3.txt](04_Evidencia/I4/I4-3.txt), [S](04_Evidencia/I4/tablas_S.md), [C](04_Evidencia/I4/tablas_C.md) |
+| I4-4 / V5 (Paolo): trazabilidad firmada en S | 2.876/2.876 llamadas MCP con firma HMAC válida y 0 PII; 463/463 reservas en `reservas_log`; alcance de C declarado | [I4-4_trazabilidad_V5_paolo.txt](04_Evidencia/I4/I4-4_trazabilidad_V5_paolo.txt) |
+| G2 (Paolo): reproducción de S y conformidad L4 | 36 passed; línea base `900/1000`, prototipo `984/1000`, `0 ERROR`, `0/31.684` PII; conformidad firmada en G2-2 | [G2-3](04_Evidencia/G2/G2-3_reproduccion_S_paolo.txt), [G2-2](04_Evidencia/G2/G2-2_registro_congelamiento.md) |
 | I5-1: aportes por carril | Cinco borradores en `01_Informe/en_trabajo/` con referencias verificadas; revisión pendiente | [I5-1.txt](04_Evidencia/I5/I5-1.txt) |
 | I5-2: tabla de transparencia | Sección 3.4 del borrador v5 verificada contra `DATOS.md` | [I5-2.txt](04_Evidencia/I5/I5-2.txt) |
 | I5-3: integrar resultados en v5 | Tablas y medidas por fuente contrastadas; pendientes de V5, V8, V9 y hardware declarados | [I5-3.txt](04_Evidencia/I5/I5-3.txt) |
 | I5-4: secciones de cierre | Resumen y abstract, discusión, conclusiones, borrador de declaraciones, matriz y ficha redactados; confirmaciones de autoría pendientes | [I5-4.txt](04_Evidencia/I5/I5-4.txt) |
 | I5-5: vía A como trabajo futuro | Alcance, trabajo futuro y ética coherentes con AD-02 | [I5-5.txt](04_Evidencia/I5/I5-5.txt) |
+| I5-7 (revisión Paolo): informe v5, V5/V8/V9, F0 y declaraciones | Secciones 3.9, 4.9, 5.2, 5.3, 9 (Paolo), Matriz y Ficha revisadas y enlazadas; pendientes de otros carriles listados | [I5-7_revision_paolo.txt](04_Evidencia/I5/I5-7_revision_paolo.txt) |
 
 ## Resultados previos reportados (2 de noviembre de 2026, Docker en Windows)
 | Qué | Resultado | Evidencia |
@@ -43,8 +49,8 @@
 ## En curso
 | Tarea | Carril | Nota |
 | :--- | :--- | :--- |
-| I0: verificación del ambiente de los 5 integrantes | Todos | Pendiente (puerta G0) |
-| I0-1: paquete de traspaso (estos archivos) | L5 | Generado; falta alinear el índice con la carpeta actual |
+| I0: verificación del ambiente de los 5 integrantes | Todos | En curso: Piero (`fase/I0-terreno`) y Paolo ([I0-2_paolo.txt](04_Evidencia/I0/I0-2_paolo.txt)) verificados; pendientes Joe, Gabriel y Santiago (puerta G0) |
+| I0-4: `requirements.lock` desde Docker | L5 / apoyo | Pendiente de generar con `docker compose run --rm app pip freeze` en Python 3.11 |
 
 ## Pendiente (no existe todavía)
 Modelo real (opcional) · informe v5 · diapositivas.
@@ -56,7 +62,7 @@ Modelo real (opcional) · informe v5 · diapositivas.
 ## Puertas de control
 | Puerta | Fin de | Condición | Estado |
 | :--- | :--- | :--- | :--- |
-| G0 | Lun 30 nov | 5/5 verificaron el ambiente; ENAHO descargada; prueba de lectura del traspaso OK | Pendiente de reportes de ambiente; descarga y prueba de lectura verificadas |
+| G0 | Lun 30 nov | 5/5 verificaron el ambiente; ENAHO descargada; prueba de lectura del traspaso OK | 2/5 verificados (Piero en `fase/I0-terreno` y Paolo en [I0-2_paolo.txt](04_Evidencia/I0/I0-2_paolo.txt)); faltan Joe, Gabriel y Santiago; descarga y prueba de lectura verificadas |
 | G1 | Mié 2 dic | Perfiles C y cliente MCP listos; F1 cerrada | Perfiles C y cliente MCP verificados; [especificación F1](02_Plan/especificacion_F1_gesiti.md) registrada y pendiente de revisión cruzada |
-| G2 | Vie 4 dic | Código congelado; PII corrida; resultados preliminares de S y C | Corridas y auditorías de S y C con el commit `4110198`; S reproducida en un segundo equipo ([G2-1](04_Evidencia/G2/G2-1_reproduccion_S_piero.txt)); [registro del congelamiento](04_Evidencia/G2/G2-2_registro_congelamiento.md) con la conformidad de Piero; pendiente la de Paolo |
-| G3 | Dom 6 dic | Informe v5 completo | Pendiente |
+| G2 | Vie 4 dic | Código congelado; PII corrida; resultados preliminares de S y C | **Cerrada (conforme Piero L2 y Paolo L4):** corridas S y C con commit `4110198`; S reproducida por Piero ([G2-1](04_Evidencia/G2/G2-1_reproduccion_S_piero.txt)) y por Paolo ([G2-3](04_Evidencia/G2/G2-3_reproduccion_S_paolo.txt)); [registro del congelamiento](04_Evidencia/G2/G2-2_registro_congelamiento.md) firmado |
+| G3 | Dom 6 dic | Informe v5 completo | En curso: F0, V5 en S, V8/V9 y confirmación de Paolo integrados; faltan respaldo/retiro en 1.3, PRISMA/referencias (L1) y confirmaciones de Joe, Santiago, Piero y Gabriel |
