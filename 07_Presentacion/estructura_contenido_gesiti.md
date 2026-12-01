@@ -4,6 +4,12 @@
 
 La exposición debe responder tres preguntas: qué problema se estudió, cómo se verificó el prototipo y qué muestran las corridas por fuente. El foco es la validación funcional y la caracterización descriptiva.
 
+## Tiempo de exposición
+
+Las indicaciones GESITI 2026B fijan un bloque de **20 minutos** que incluye la exposición del artículo y la presentación del prototipo. El docente puede usar **5 minutos** de ese mismo bloque para preguntas. Para el ensayo, reservar 11 minutos para los bloques 1–7, 4 minutos para el cierre y la demostración del bloque 8, y 5 minutos para preguntas. La demostración del prototipo forma parte de la exposición. El tiempo disponible determina si se ejecuta en vivo o se muestra la evidencia archivada como respaldo.
+
+El grupo debe respetar la hora de inicio y término y presentarse con traje elegante. Un retraso de 5 minutos anula la exposición según las indicaciones del curso.
+
 ## 1. Problema y pregunta de investigación
 
 - **Mensaje.** La revisión de expedientes exige contrastar lo declarado, identificar subsidios duplicados y controlar la reserva del recurso.
@@ -56,4 +62,4 @@ La exposición debe responder tres preguntas: qué problema se estudió, cómo s
 
 - **Mensaje.** El prototipo ejecutó el flujo local y permitió observar los límites del cotejo exacto en S y C.
 - **Contenido visible.** Una conclusión que responda a la pregunta inicial, una limitación sobre la referencia compartida y el modelo simulado, y el paso hacia una evaluación institucional futura.
-- **Para explicar o demostrar.** Si el tiempo lo permite, ejecutar el grafo en S por MCP con un subconjunto breve para mostrar el recorrido. Tener como respaldo la salida archivada del lote completo. Distinguir los conteos de la demostración de los resultados de las corridas documentadas. Cerrar con la pregunta de qué evidencia adicional se necesitaría para adoptar el diseño en una entidad. [Corrida S](../04_Evidencia/I4/I4-1.txt) · [Comandos de ejecución](../ENTORNO.md) · [Conclusiones y trabajo futuro](../01_Informe/en_trabajo/informe_gesiti_v5.md)
+- **Para demostrar.** Mostrar el recorrido del prototipo. Para una ejecución en vivo, usar un subconjunto breve de S por MCP y tener a mano la salida archivada del lote completo. Distinguir los conteos de la demostración de los resultados de las corridas documentadas. [Corrida S](../04_Evidencia/I4/I4-1.txt) · [Comandos de ejecución](../ENTORNO.md) · [Conclusiones y trabajo futuro](../01_Informe/en_trabajo/informe_gesiti_v5.md)

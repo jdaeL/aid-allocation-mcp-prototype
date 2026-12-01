@@ -548,11 +548,11 @@ El Supervisor recalcula la decisión por la ruta determinista. Si la salida del 
 
 **Anonimización.** El hash_id es un HMAC-SHA256 con secreto, truncado a 32 caracteres hexadecimales. Un hash simple de un DNI de 8 dígitos sería reversible por fuerza bruta. El hash_alt (HMAC de apellido paterno normalizado y fecha de nacimiento) permite detectar duplicados con DNI mal digitado.
 
-**Orquestador \[BORRADOR, por implementar].** Grafo acíclico de LangGraph con estado tipado (SolicitudState), nodos Clasificador, Auditor y Asignador, y un Supervisor que emite el confirm_token. El modelo se accede mediante una interfaz intercambiable que registra cada *prompt* para la auditoría de PII.
+**Orquestador.** El grafo LangGraph usa `SolicitudState` y coordina los nodos Clasificador, Auditor y Asignador. El Supervisor resuelve el dictamen y autoriza la reserva mediante `confirm_token`. En las corridas se usó `MockLLM`. La auditoría local registró el contexto estructurado de sus llamadas y los argumentos de herramientas, con el token de confirmación excluido. [Grafo y verificación](../../04_Evidencia/I2/I2-3.txt) · [Auditoría](../../04_Evidencia/I3/I3-1.txt)
 
 ### 4.7 Integración
 
-El orquestador se comunica con el servidor MCP por stdio mediante JSON-RPC (RNF03). Solo expedientes_anon.jsonl entra al grafo; el archivo con PII sintética se usa únicamente para la línea base y para generar los canarios de la auditoría. La versión del SDK de MCP se fija y se declara (el servidor admite las ramas 1.x y 2.x).
+El orquestador se comunica con el servidor MCP por `stdio` mediante JSON-RPC (RNF03). El grafo y la línea base leen los expedientes de `expedientes_anon.jsonl`. Los canarios sintéticos se usan para auditar las entradas registradas. Las corridas usaron MCP 2.3.0, fijado en el inventario de dependencias de la imagen verificada. [Validación por stdio](../../04_Evidencia/I2/I2-5.txt) · [Versiones](../../04_Evidencia/I0/I0-4.txt)
 
 ### 4.8 Funcionamiento del flujo de ejecución
 
