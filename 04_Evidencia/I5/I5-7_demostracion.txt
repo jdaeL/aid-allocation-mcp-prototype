@@ -71,3 +71,32 @@ Expediente de la demo: EXP-0002 (hash_id 56092018…)
 ¿Aparece el hash_id o el exp_id en claro en la bitácora? NO
 
 Resultado: grafo por stdio y reserva idempotente comprobados. El ensayo oral del equipo sigue pendiente.
+
+Comprobación de los dos comandos separados de guion.md (PowerShell) | 2026-12-01 (America/Lima) | 2e31cbd + cambios del guion | Codex
+
+$OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+@'
+import re,subprocess
+from pathlib import Path
+p=Path("07_Presentacion/guion.md")
+s=p.read_text(encoding="utf-8")
+cmds=re.findall(r"^docker run --rm --network none gesiti-prototipo sh -ec '([^']+)'$",s,re.M)
+assert len(cmds)==2
+for i,cmd in enumerate(cmds,1):
+    r=subprocess.run(["docker","run","--rm","--network","none","gesiti-prototipo","sh","-ec",cmd],capture_output=True,text=True,encoding="utf-8",check=True,timeout=75)
+    out=r.stdout
+    if i==1:
+        for token in ("Procesados: 1000","984/1000","Discrepancias modelo/guardarraíl: 0"):
+            assert token in out
+        print("Piero: 1000 procesados, 984/1000, 0 discrepancias.")
+    else:
+        for token in ("CONFIRMED",'"idempotente": true',"TOKEN_INVALIDO","ARGUMENTO_INVALIDO",'stock_disponible": 1500','stock_disponible": 1499',"bitácora? NO"):
+            assert token in out
+        ids=re.findall(r'"reserva_id": "([^"]+)"',out)
+        assert len(ids)==2 and ids[0]==ids[1]
+        print("Gabriel: reserva identica al reintentar; stock 1500 -> 1499; ambos rechazos y bitacora comprobados.")
+'@ | python -B -
+
+Salida completa de la verificación (código 0):
+Piero: 1000 procesados, 984/1000, 0 discrepancias.
+Gabriel: reserva identica al reintentar; stock 1500 -> 1499; ambos rechazos y bitacora comprobados.
