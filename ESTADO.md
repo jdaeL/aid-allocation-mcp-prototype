@@ -1,6 +1,6 @@
 # ESTADO — Proyecto GESITI
 
-**Última actualización:** 30 de noviembre de 2026, Paolo Ramírez Melendres / Antigravity (I0-2 Paolo, F0/I3-4, G2 conformidad L4, V5 sobre S, I5-7 revisión Paolo) · **Fase técnica actual:** I5 (informe v5 y cierre de puertas) · **Entrega:** lunes 7 de diciembre de 2026
+**Última actualización:** 30 de noviembre de 2026, revisión del estado tras integrar el PR #6 en `main` (`6b624a0`) · **Fase técnica actual:** I5 (informe v5 y cierre de puertas) · **Entrega:** lunes 7 de diciembre de 2026
 
 > Regla: una tarea solo pasa a «Verificado» con evidencia en `04_Evidencia/`.
 
@@ -51,9 +51,13 @@
 | :--- | :--- | :--- |
 | I0: verificación del ambiente de los 5 integrantes | Todos | En curso: Piero (`fase/I0-terreno`) y Paolo ([I0-2_paolo.txt](04_Evidencia/I0/I0-2_paolo.txt)) verificados; pendientes Joe, Gabriel y Santiago (puerta G0) |
 | I0-4: `requirements.lock` desde Docker | L5 / apoyo | Pendiente de generar con `docker compose run --rm app pip freeze` en Python 3.11 |
+| I5-7: revisión cruzada y ensayo | Todos | Revisión de Paolo integrada. Quedan las observaciones de los demás carriles y el ensayo con el guion. |
 
-## Pendiente (no existe todavía)
-Modelo real (opcional) · informe v5 · diapositivas.
+## Pendientes de cierre
+
+- **I5-6:** elaboración de las diapositivas finales postergada. El [guion de ocho bloques](07_Presentacion/estructura_contenido_gesiti.md) ya está integrado en `main`.
+- **I0-2:** el reporte de Piero está en `origin/fase/I0-terreno` (`c0c3e7c`), pendiente de integrar en `main`. El de Paolo está archivado en `main`. Faltan Joe, Gabriel y Santiago.
+- **H6:** aprobación humana del paquete final.
 
 ## Hallazgos por confirmar
 - El único duplicado «ambos con error» que se detectó (EXP-0563) tenía el `hash_alt` coincidente: hipótesis, la función `typo_apellido` a veces sustituye una letra por la misma. Si se confirma, el techo real de detección es algo mayor que 0.83.
@@ -63,6 +67,6 @@ Modelo real (opcional) · informe v5 · diapositivas.
 | Puerta | Fin de | Condición | Estado |
 | :--- | :--- | :--- | :--- |
 | G0 | Lun 30 nov | 5/5 verificaron el ambiente; ENAHO descargada; prueba de lectura del traspaso OK | 2/5 verificados (Piero en `fase/I0-terreno` y Paolo en [I0-2_paolo.txt](04_Evidencia/I0/I0-2_paolo.txt)); faltan Joe, Gabriel y Santiago; descarga y prueba de lectura verificadas |
-| G1 | Mié 2 dic | Perfiles C y cliente MCP listos; F1 cerrada | Perfiles C y cliente MCP verificados; [especificación F1](02_Plan/especificacion_F1_gesiti.md) registrada y pendiente de revisión cruzada |
+| G1 | Mié 2 dic | Perfiles C y cliente MCP listos; F1 cerrada | Perfiles C y cliente MCP verificados. [F1 v1.1](02_Plan/especificacion_F1_gesiti.md) revisada por Piero; falta la revisión cruzada de Gabriel y Santiago y registrar la conformidad del equipo. |
 | G2 | Vie 4 dic | Código congelado; PII corrida; resultados preliminares de S y C | **Cerrada (conforme Piero L2 y Paolo L4):** corridas S y C con commit `4110198`; S reproducida por Piero ([G2-1](04_Evidencia/G2/G2-1_reproduccion_S_piero.txt)) y por Paolo ([G2-3](04_Evidencia/G2/G2-3_reproduccion_S_paolo.txt)); [registro del congelamiento](04_Evidencia/G2/G2-2_registro_congelamiento.md) firmado |
 | G3 | Dom 6 dic | Informe v5 completo | En curso: F0, V5 en S, V8/V9 y confirmación de Paolo integrados; faltan respaldo/retiro en 1.3, PRISMA/referencias (L1) y confirmaciones de Joe, Santiago, Piero y Gabriel |
