@@ -10,6 +10,7 @@
   - el orquestador (`tools`, `state`, `llm`, `nodes`, `graph`, `mcp_client`, `pii_audit`);
   - `run_graph.py`, `run_batch.py` y `baseline/`.
 - **Agregado después:** solo `codigo/analisis_descriptivo.py` (I4-3). Lee los CSV y no participa en las corridas.
+- **Agregado después, propuesta del 1 de diciembre de 2026 (rama `fase/V2-articulo`, pendiente de la conformidad de Paolo):** `codigo/analisis_focalizacion.py` (V2-1). Lee el ZIP de la ENAHO y escribe agregados; no participa en las corridas. Entre `4110198` y la rama solo difieren estos dos scripts de análisis (`git diff --stat 4110198 HEAD -- codigo/`).
 - **Configuración de las corridas:** Python 3.11.18, MCP 2.3.0, LangGraph 1.2.24, `MockLLM`, cliente MCP por `stdio` y tolerancia de ingreso 0.10.
 
 ## Corridas hechas con este commit

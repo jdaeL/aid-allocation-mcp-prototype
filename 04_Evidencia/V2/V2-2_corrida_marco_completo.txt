@@ -1,0 +1,54 @@
+docker compose run (codigo-app) python generate_dataset.py --perfiles-csv /inputs/perfiles_real.csv --n 33652 --n-dup 0 --n-limite 2169 --n-incons 0 --n-traps 0 --seed 42 --dup-mix 0.4 0.3 0.1 0.2 --out /data/V2/marco_C ; python run_batch.py --fuente C --data /data/V2/marco_C --client stdio --tol-ingreso 0.10 --out /data/V2/marco_C_out --pii-dir /data/V2/marco_C_out/pii/C | 2026-12-01 (America/Lima) | 6b624a0f15e253a0a6b808f16effedd1ca9248f2 (código de codigo/ igual a 4110198; solo cambian los parámetros) | Piero Mejía (ejecutado con Claude Code)
+
+Objetivo: procesar por el prototipo (grafo LangGraph, cliente MCP por stdio y MockLLM) el marco completo de hogares de la ENAHO 2025, sin casos inyectados.
+Entorno: Windows 11, Docker 29.5.3, imagen codigo-app (Python 3.11.18, MCP 2.3.0, LangGraph 1.2.24). Claves de desarrollo de .env.example. Se omiten los avisos de creación de contenedores.
+Stock previo: aprobados esperados por sector entre 964 y 1023, frente a 1500 unidades por almacén; alcanza en los cinco.
+
+=== 1. Generación del lote
+{
+  "n": 33652,
+  "duplicados": 0,
+  "limite": 2169,
+  "inconsistentes": 0,
+  "trampas_subsidio_cerrado": 0,
+  "normales_total": 31483,
+  "decision": {
+    "APROBADO": 4943,
+    "RECHAZADO_NO_ELEGIBLE": 28709,
+    "RECHAZADO_DUPLICADO": 0,
+    "OBSERVADO_INCONSISTENTE": 0
+  },
+  "tipos_duplicado": {
+    "exacto": 0,
+    "dni_typo": 0,
+    "apellido_typo": 0,
+    "ambos_typo": 0
+  }
+}
+Techo teórico de sensibilidad (claves hash): 0.0
+
+=== 2. Corrida del prototipo
+inicio: 2026-12-01 20:44:37
+Auditoría de PII: {"tokens_pii": 0, "tokens_total": 896622}
+C: 33652 expedientes; salida en /data/V2/marco_C_out/results_C.csv
+Discrepancias modelo/guardarraíl: 0
+codigo de salida: 0
+fin: 2026-12-01 20:51:02 | duracion min: 6.4
+
+=== 3. Resumen (script local sobre results_C.csv y ground_truth.csv)
+filas: 33652 | exp_id �nicos: 33652 | cubre ground truth: True
+base_decision: {"APROBADO": 4943, "RECHAZADO_NO_ELEGIBLE": 28709}
+  v�lidas (V6): 33652/33652 | coinciden con el baremo: 33652/33652
+proto_decision: {"APROBADO": 4943, "RECHAZADO_DUPLICADO": 1, "RECHAZADO_NO_ELEGIBLE": 28708}
+  v�lidas (V6): 33652/33652 | coinciden con el baremo: 33651/33652
+t_base_s: media 0.000862 s | DE 0.000248 s | mediana 0.000798 s | p95 0.001237 s | total 0.5 min
+t_proto_s: media 0.010268 s | DE 0.005918 s | mediana 0.008300 s | p95 0.021400 s | total 5.8 min
+PII: {'tokens_pii': 0, 'tokens_total': 896622} | l�mite exacto unilateral 95 % con 0 coincidencias: 0.000334 %
+
+=== 4. Caso marcado como duplicado (solo hashes sintéticos)
+caso: referencia RECHAZADO_NO_ELEGIBLE | tipo normal | línea base RECHAZADO_NO_ELEGIBLE | coincidencias en padrón por hash_id: 0 | por hash_alt: [('ACTIVO', 1)]
+registros del padrón: 1500 | activos: 513 | hash_alt distintos: 1500
+
+Resultado: 33652/33652 decisiones válidas (V6); 4943 aprobados, igual que el baremo; 0 discrepancias; 0/896622 tokens coinciden con canarios (límite exacto unilateral 95 %: 0,000334 %).
+Un expediente (0,003 %) salió RECHAZADO_DUPLICADO porque su clave alternativa (apellido y fecha de nacimiento sintéticos) coincidió con un registro activo del padrón de ruido: es un falso positivo de la clave alternativa; la línea base no lo marcó. Coincidencia con el baremo: 33651/33652.
+No medido en este bloque: C1 a C4 (no hay casos inyectados) y la completitud de firmas de la bitácora (V5).

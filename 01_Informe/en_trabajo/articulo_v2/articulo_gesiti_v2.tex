@@ -1,0 +1,189 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting,es-nodecimaldot,es-tabla]{babel}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{booktabs,array,multirow,makecell}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+\newcommand{\pendiente}[1]{\textcolor{red}{[#1]}}
+\renewcommand{\tablename}{Tabla}
+
+\begin{document}
+
+\title{Arquitectura multiagente con MCP para la focalización y asignación de recursos de asistencia social: validación funcional y contraste con la distribución observada en la ENAHO 2025}
+
+\author{\IEEEauthorblockN{Joe Daniel Flores Choquehuanca, Santiago Jesús Callocondo Garay, Piero Douglas Mejía Ramos,\\ Gabriel David Llerena Morón y Paolo Sebastián Ramírez Melendres}
+\IEEEauthorblockA{Escuela Profesional de Ingeniería de Sistemas, Universidad Nacional de San Agustín de Arequipa\\
+Gestión de Sistemas y Tecnologías de Información, GESITI 2026B, Arequipa, Perú\\
+\{jfloreschoque, scallocondo, pmejia, gllerenamo, pramirezm\}@unsa.edu.pe}}
+
+\maketitle
+
+\begin{abstract}
+La revisión de expedientes de asistencia social exige verificar elegibilidad, detectar beneficios duplicados y controlar la reserva de recursos. Mediante investigación en ciencias del diseño se implementó y validó funcionalmente un prototipo multiagente con LangGraph y acceso local por Model Context Protocol (MCP), en el que un Supervisor determinista decide el dictamen y autoriza las reservas. Se evaluaron dos lotes de prueba de 1\,000 expedientes, S (sintético) y C (perfiles de hogares de la ENAHO 2025 con identidades y casos sintéticos): el prototipo coincidió con 984 y 986 decisiones de referencia, frente a 900 de una línea base de cotejo exacto, y señaló las 50 inconsistencias inyectadas de cada lote. Luego el prototipo procesó el marco completo de 33\,652 hogares de la ENAHO 2025 con decisiones válidas para todos, sin coincidencias con canarios en 896\,622 tokens y un solo falso positivo de duplicidad atribuible a la clave alternativa. Con la pobreza monetaria oficial del INEI como referencia de necesidad y a igual cobertura que cada programa observado en la encuesta, el baremo del prototipo reduciría la filtración del Vaso de Leche de 59,4\,\% a 34,6\,\% y la de Juntos, entre hogares con menores de 19 años, de 58,0\,\% a 33,9\,\%. Estas diferencias suponen un ingreso medido por la encuesta, que un programa no observa directamente, y un baremo sintético; delimitan un potencial de mejora y no una evaluación de los programas.
+\end{abstract}
+
+\renewcommand{\IEEEkeywordsname}{Palabras clave}
+\begin{IEEEkeywords}
+asistencia social, focalización, Model Context Protocol, orquestación multiagente, ENAHO, validación funcional
+\end{IEEEkeywords}
+
+\noindent\textbf{\textit{Abstract}---Social assistance workflows must verify eligibility, detect duplicate benefits, and control resource reservations. This design science study implemented and functionally validated a LangGraph-based multi-agent prototype with local access through the Model Context Protocol (MCP), in which a deterministic supervisor issues decisions and authorizes reservations. On two test batches of 1,000 cases, one synthetic and one built from 2025 Peruvian National Household Survey (ENAHO) profiles, the prototype matched 984 and 986 reference decisions, against 900 for an exact-identifier baseline. It then processed all 33,652 ENAHO 2025 households with valid decisions for every case. Using official monetary poverty as the reference and holding coverage equal to each program observed in the survey, the prototype's scoring rule would reduce leakage in the Vaso de Leche milk program from 59.4\% to 34.6\% and in Juntos, among households with members under 19, from 58.0\% to 33.9\%. These gaps assume survey-measured income and a synthetic scoring rule; they bound a potential improvement and do not evaluate the programs.}
+
+\section{Introducción}
+La focalización de beneficios busca dirigir recursos a los hogares que más los necesitan \cite{wb2022}. En el Perú, la pobreza monetaria afectó en 2025 al 25,7\,\% de la población, unos 8,8 millones de personas, y la pobreza extrema al 4,7\,\% \cite{inei2026pobreza}. Los errores de focalización tienen dos caras: la filtración, cuando el beneficio llega a hogares que no lo necesitan, y la subcobertura, cuando un hogar que lo necesita queda fuera \cite{coady2004}. En una revisión de 85 programas de países en desarrollo, la mediana entregó alrededor de 25\,\% más recursos a los pobres que un reparto uniforme, pero 21 programas resultaron regresivos \cite{coady2004}.
+
+La evidencia peruana con la propia ENAHO muestra errores persistentes. Con datos de 2007, entre 41 y 46\,\% de los perceptores de programas alimentarios no debían recibirlos y, sumando el Seguro Integral de Salud, la pérdida por filtración se estimó en S/~387 millones de los S/~985 millones asignados a esos programas \cite{delvalle2009}; con datos de 2011, la filtración del Vaso de Leche fue de 60,5\,\% y la subcobertura de los programas osciló entre 33,5 y 97,8\,\% \cite{vasquez2012}. Hacia 2019, los programas de transferencias alcanzaban al 41\,\% de los pobres, medidos con una línea internacional \cite{stampini2023}. Los controles recientes encuentran el mismo problema en los padrones: la Contraloría encontró que hogares afiliados a Juntos de La Molina, San Borja, Santiago de Surco y Miraflores registraban en SUNARP 30 vehículos y 27 predios \cite{cgr2025sinafo}, y en el Vaso de Leche registró hallazgos como beneficiarios sin condición de pobreza acreditada y padrones desactualizados \cite{cgr2024pvl}. La Defensoría del Pueblo recomienda cruzar las bases del Estado para detectar estas filtraciones \cite{dp2024pvl}, y la experiencia internacional muestra que los identificadores depurados reducen los beneficiarios duplicados o fantasmas \cite{grosh2022}.
+
+Este estudio aborda tres tareas de un expediente: contrastar lo declarado con el padrón, consultar beneficios previos y controlar la reserva del recurso. Las preguntas son si se puede construir un flujo multiagente con controles verificables de privacidad e integridad, qué fallas expone el cotejo exacto en condiciones controladas y, con la ENAHO 2025 completa, cómo se compararía la regla de decisión del prototipo con la distribución de programas que la encuesta registra. La vía A, correspondiente a padrones de entidades, queda fuera del alcance.
+
+\section{Estado del arte}
+El enlace probabilístico de registros \cite{fellegi1969} y las técnicas de detección de duplicados \cite{elmagarmid2007} ofrecen alternativas al cotejo exacto; aquí el cotejo exacto permite aislar el efecto de alterar la clave principal. AgentMaster combina agentes y MCP para recuperación multimodal \cite{liao2025}; el presente diseño aplica la orquestación a un flujo local de verificación y reserva. Hou et al. documentan riesgos de implementación de MCP \cite{hou2025}, y el marco de IMDA orienta a delimitar la autonomía de los agentes \cite{imda2026}. Sobre focalización, la literatura mide el desempeño con errores de inclusión y exclusión respecto de una medida de necesidad \cite{coady2004,grosh2022}. La revisión fue exploratoria.
+
+\section{Metodología}
+Se adoptó investigación en ciencias del diseño \cite{hevner2004,peffers2007}. La unidad de análisis es el expediente de un hogar. La Tabla~\ref{tab:fuentes} distingue lo observado de lo sintético en cada fuente; las fuentes se analizan por separado.
+
+\begin{table}[t]
+\caption{Transparencia de las fuentes evaluadas}
+\label{tab:fuentes}
+\centering\footnotesize
+\begin{tabular}{@{}l r p{2.2cm} p{2.6cm}@{}}
+\toprule
+Fuente & $n$ & Observado & Sintético \\
+\midrule
+S & 1\,000 & --- & Perfiles, identidades, padrón, sectores y casos \\
+C & 1\,000 & Perfiles de hogares ENAHO 2025 & Identidades, padrón, sectores y casos \\
+C-marco & 33\,652 & Perfiles y participación en programas, ENAHO 2025 & Identidades, padrón y sectores; sin casos inyectados \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textit{Lotes de prueba S y C.} Cada lote contiene 100 duplicados deliberados, 150 casos en la banda de $\pm0{,}03$ alrededor del umbral y 50 inconsistencias. Para C se integraron Sumaria, Miembros del hogar, Salud y Programas Sociales \cite{inei2025,inei2025dic}; el ingreso mensual se obtuvo del ingreso neto anual y la discapacidad como al menos un miembro con limitación permanente. La selección se ponderó por FACTOR07 sin reemplazo y los sectores se asignaron al azar. Las decisiones de referencia proceden del baremo sintético del prototipo. Se miden la coincidencia con la referencia (C1), la sensibilidad de duplicidad (C2), la exclusión errónea (C3) y el error en casos límite (C4), con intervalos exactos de Clopper--Pearson al 95\,\%.
+
+\textit{Marco completo.} De los 33\,702 hogares de la Sumaria, 33\,652 tienen ingreso, integrantes y discapacidad (se excluyeron 50 sin dato de discapacidad). Todos se procesaron por el prototipo como expedientes, sin duplicados ni inconsistencias inyectados; por eso este bloque no mide C1 a C4, sino ejecución completa, tiempos y auditoría de privacidad a escala.
+
+\textit{Contraste de focalización.} Sobre el mismo marco se comparó la decisión del baremo con la participación declarada en la ENAHO: ayuda alimentaria en los últimos tres meses (P701; Vaso de Leche, comedor popular, Wasi Mikuna, entre otros) y Juntos y Pensión 65 en los últimos tres años (P710) \cite{inei2025dic}. Como referencia de necesidad, independiente del baremo, se usó la pobreza monetaria oficial de la Sumaria (variable POBREZA, medida con gasto) \cite{inei2025dic}. Para un grupo asignado $A$ y los hogares pobres $P$, con pesos FACTOR07:
+\begin{align*}
+\text{cobertura} &= w(A)/w(\text{todos}),\\
+\text{filtración} &= w(A \setminus P)/w(A),\\
+\text{subcobertura} &= w(P \setminus A)/w(P).
+\end{align*}
+Comparar con distinta cobertura favorecería a quien asigna menos. Por eso el baremo se evaluó \emph{a igual cobertura}: se eligieron los hogares de mayor puntaje hasta igualar la cobertura ponderada de cada programa en el mismo universo. Para Juntos y Pensión 65 la comparación se hizo dentro de su población demográfica aproximada (hogares con algún menor de 19 años y con algún miembro de 65 o más, respectivamente). Se excluyeron de cada programa los hogares sin dato de participación (2\,258 a 2\,268). Las estimaciones son puntuales y ponderadas, sin corrección por diseño muestral.
+
+\section{Propuesta y desarrollo del prototipo}
+\begin{figure}[t]
+\centering\footnotesize
+\begin{tikzpicture}[caja/.style={draw, align=center, minimum width=6.4cm, inner sep=3pt}, >=Stealth, node distance=3mm]
+\node[caja] (exp) {Expediente anonimizado};
+\node[caja, below=of exp] (grafo) {LangGraph y Supervisor determinista\\ Clasificador $\rightarrow$ Auditor $\rightarrow$ Asignador\\ Modelo simulado: propuestas};
+\node[caja, below=5mm of grafo] (srv) {Servidor MCP\\ Zona A: consultas \quad Zona B: reserva};
+\node[caja, below=of srv] (db) {SQLite local};
+\draw[->] (exp) -- (grafo);
+\draw[->] (grafo) -- node[right] {MCP por \texttt{stdio}} (srv);
+\draw[->] (srv) -- (db);
+\end{tikzpicture}
+\caption{Arquitectura por capas del prototipo. La zona A consulta datos; la zona B revalida y ejecuta la reserva autorizada.}
+\label{fig:arquitectura}
+\end{figure}
+La Fig.~\ref{fig:arquitectura} muestra las capas y la frontera de privilegios. LangGraph coordina los nodos Clasificador, Auditor y Asignador sobre un estado validado por Pydantic \cite{langgraph}. El Clasificador contrasta lo declarado con el padrón, el Auditor comprueba subsidios vigentes por dos claves y el Asignador consulta el inventario. El Supervisor resuelve en orden de inconsistencia, duplicidad, elegibilidad y asignación; la tolerancia de ingreso es el 10\,\% del valor declarado. El expediente ingresa sin identificadores directos y las claves de cotejo se generan con HMAC. El servidor MCP, por stdio, expone una zona de consulta de solo lectura y una reserva transaccional que revalida los requisitos y es idempotente; solo el Supervisor la invoca, con un token de confirmación. Un modelo simulado produce propuestas estructuradas y el Supervisor contabiliza los desacuerdos por expediente.
+
+\section{Resultados}
+\subsection{Validación funcional en los lotes de prueba}
+La Tabla~\ref{tab:lotes} resume ambas rutas. La línea base detectó los duplicados exactos y los de apellido alterado; el prototipo recuperó además los de DNI alterado y señaló 50/50 inconsistencias en cada lote, frente a 0/50 de la línea base.
+
+\begin{table}[t]
+\caption{Comparación por fuente en los lotes de prueba (conteo e IC exacto al 95\,\%)}
+\label{tab:lotes}
+\centering\footnotesize
+\begin{tabular}{@{}l l r r@{}}
+\toprule
+Fuente & Ind. & Línea base & Prototipo \\
+\midrule
+\multirow{4}{*}{S} & C1 & 900/1000 [87,97--91,79] & 984/1000 [97,41--99,08] \\
+ & C2 & 50/100 [39,83--60,17] & 84/100 [75,32--90,57] \\
+ & C3 & 0/447 [0--0,82] & 0/447 [0--0,82] \\
+ & C4 & 0/150 [0--2,43] & 0/150 [0--2,43] \\
+\midrule
+\multirow{4}{*}{C} & C1 & 900/1000 [87,97--91,79] & 986/1000 [97,66--99,23] \\
+ & C2 & 50/100 [39,83--60,17] & 86/100 [77,63--92,13] \\
+ & C3 & 0/170 [0--2,15] & 0/170 [0--2,15] \\
+ & C4 & 0/150 [0--2,43] & 0/150 [0--2,43] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ambas corridas emitieron 1\,000 decisiones válidas. El modelo simulado registró cero discrepancias con el Supervisor; ese valor es cero por construcción, porque el modelo simulado recibe los hechos de la ruta determinista. La capacidad de registrar un desacuerdo se verificó con un control deliberado: cuatro expedientes discrepantes, cuatro dictámenes conservados y una sola reserva, la del aprobado. Se verificó la firma de 2\,876 de 2\,876 llamadas en S y se observaron 0/31\,684 y 0/26\,662 coincidencias con canarios en S y C (límites exactos unilaterales de 0,009455\,\% y 0,011235\,\%); el control positivo detectó el canario inyectado. La corrida S se reprodujo en otros dos equipos con decisiones idénticas.
+
+\subsection{Marco completo de la ENAHO 2025}
+El prototipo procesó los 33\,652 expedientes en 6,4 minutos y emitió 33\,652 decisiones válidas (V6 = 100\,\%), con cero discrepancias con el Supervisor y 4\,943 aprobaciones, las mismas que asigna el baremo; el stock alcanzó en los cinco sectores. El tiempo por expediente fue de $0{,}0103 \pm 0{,}0059$\,s (mediana 0,0083\,s; percentil 95, 0,0214\,s), incluido el registro local de entradas. La auditoría no encontró coincidencias con canarios en 896\,622 tokens (límite exacto unilateral al 95\,\% de 0,000334\,\%). Un expediente (0,003\,\%) se marcó como duplicado: su clave alternativa, formada por apellido y fecha de nacimiento sintéticos, coincidió con un registro activo del padrón sin que coincidiera el identificador principal. Es un falso positivo que la línea base no produce y muestra el costo de la clave alternativa a escala; ocurrió con un padrón de solo 513 registros activos, y la tasa crecería con el tamaño de un padrón real.
+
+\subsection{Contraste con la distribución observada}
+Ponderado, el marco representa 10,69 millones de hogares y 34,72 millones de personas; el 20,1\,\% de los hogares y el 25,6\,\% de las personas son pobres según la variable POBREZA. La tasa por personas es consistente con la oficial de 25,7\,\% (intervalo de 24,6 a 26,7\,\%) \cite{inei2026pobreza}, lo que respalda el procesamiento de los microdatos. Con su umbral, el baremo asignaría al 13,7\,\% de los hogares, con 36,9\,\% de filtración y 57,0\,\% de subcobertura. La Tabla~\ref{tab:focalizacion} lo compara, a igual cobertura, con cada programa.
+
+\begin{table*}[t]
+\caption{Programas observados en la ENAHO 2025 frente al baremo del prototipo a igual cobertura (pobreza monetaria oficial como referencia; ponderado por FACTOR07)}
+\label{tab:focalizacion}
+\centering\footnotesize
+\begin{tabular}{@{}l r r rr rr rr@{}}
+\toprule
+& & & \multicolumn{2}{c}{Filtración (\%)} & \multicolumn{2}{c}{Subcobertura (\%)} & \multicolumn{2}{c}{Hogares pobres alcanzados (miles)} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}
+Programa (universo) & $n$ & Cobertura (\%) & Real & Baremo & Real & Baremo & Real & Baremo \\
+\midrule
+\csname @@input\endcsname tabla_focalizacion_filas.tex
+\bottomrule
+\end{tabular}
+
+\smallskip\raggedright\footnotesize $^{a}$Wasi Mikuna atiende a escolares de instituciones públicas y no se asigna por pobreza del hogar; su fila describe la distribución, no un error del programa. Ayuda alimentaria: últimos tres meses (P701); Juntos y Pensión 65: últimos tres años (P710). Juntos y Pensión 65 se comparan dentro de su población demográfica aproximada; los programas alimentarios, sobre todos los hogares, sin restringir a sus grupos prioritarios.
+\end{table*}
+
+\section{Discusión}
+Los lotes de prueba muestran dónde falla el cotejo exacto cuando cambia el identificador principal y cómo la segunda clave y la comparación con el padrón recuperan esos casos. La coincidencia con la referencia mide fidelidad a una regla común, porque la referencia comparte el baremo con el prototipo.
+
+El contraste con la ENAHO aporta la dimensión de impacto. La filtración observada del Vaso de Leche en 2025 (59,4\,\%) es similar a la estimada con la ENAHO 2011 (60,5\,\%) \cite{vasquez2012}, lo que sugiere un problema persistente. A igual cobertura, la regla del prototipo llegaría a más hogares pobres que la distribución observada en todos los programas de la Tabla~\ref{tab:focalizacion}; en Juntos, por ejemplo, 687 mil frente a 437 mil hogares pobres con menores de 19 años. Cuatro salvedades acotan esta lectura. Primero, el baremo usa el ingreso medido por la encuesta, que un programa no observa directamente y que los hogares podrían declarar de otro modo en un expediente; por eso la diferencia es un potencial bajo información completa. Segundo, los programas aplican criterios propios (geográficos, etarios o escolares) que la pobreza monetaria no recoge, y Wasi Mikuna no se asigna por pobreza del hogar. Tercero, P710 cubre tres años y P701 tres meses, por lo que la participación declarada no equivale al padrón vigente. Cuarto, la Sumaria registra transferencias y donaciones públicas entre los componentes de ingreso y gasto \cite{inei2025dic}; en la medida en que el beneficio entre en esas medidas, un hogar que el programa sacó de la pobreza aparece como no pobre y se cuenta como filtración, lo que sobrestima la filtración de los programas y favorece al baremo. Frente a la pobreza extrema, en Pensión 65 la diferencia de filtración es pequeña (92,4\,\% frente a 90,7\,\%), lo que muestra que un baremo genérico no sustituye la focalización específica de un programa. Además, la pobreza monetaria no es el criterio con el que se asignan estos programas: una auditoría muestral de Pensión 65 con su propio criterio de pobreza extrema estimó una filtración de 6,3\,\% \cite{mef2015p65}, muy por debajo de la medida aquí con la línea monetaria. Las cifras de la Tabla~\ref{tab:focalizacion} describen, por tanto, la distancia entre lo repartido y la pobreza monetaria, no el incumplimiento de las reglas de cada programa.
+
+\section{Conclusiones}
+Se implementó un flujo multiagente que contrasta expedientes y reserva recursos por MCP bajo autorización determinista, y se verificó en lotes de prueba y en el marco completo de la ENAHO 2025. La clave alternativa y la comparación de perfiles detectaron fallas del cotejo exacto. Aplicada a hogares reales y a igual cobertura, la regla del prototipo concentraría mejor los recursos en los hogares pobres que la distribución observada, bajo el supuesto de ingreso observable; estas conclusiones corresponden a validación funcional con modelo simulado y baremo sintético.
+
+\section{Trabajo futuro}
+Se posponen la evaluación inferencial, la comparación con operadores, la coincidencia difusa, las pruebas de carga, la evaluación con un modelo real, un baremo calibrado con la Clasificación Socioeconómica oficial y el uso de ingresos declarados en lugar de medidos. La vía A, con padrones de una entidad, está bloqueada; retomarla requerirá autorización y un protocolo de protección de datos.
+
+\section{Declaraciones}
+\textit{Datos, código y ética.} Los recursos de reproducción se detallan en el Apéndice~A. La evaluación usa datos sintéticos y perfiles anónimos de la ENAHO 2025; el contraste de focalización solo publica agregados ponderados.
+\textit{Contribuciones.} Joe coordinó la fundamentación y la integración; Santiago, la metodología y datos; Piero, la orquestación; Gabriel, MCP, persistencia y privacidad; Paolo, las pruebas y resultados.
+\textit{Financiamiento, conflictos y uso de IA.} \pendiente{confirmación de todos los autores}. Se utilizó asistencia de IA para implementación, documentación, revisión y análisis.
+
+\appendices
+\section{Materiales de entrega y reproducibilidad}
+Prototipo, comandos y evidencia en el repositorio del proyecto; datos públicos en la carpeta compartida. El contraste de focalización se reproduce con \texttt{codigo/analisis\_focalizacion.py} (evidencia V2-1).
+
+\begin{thebibliography}{99}
+\bibitem{wb2022} World Bank, ``Fit-for-purpose social protection targeting key to supporting those in need,'' 2022. [Online]. Available: \url{https://www.worldbank.org/en/news/press-release/2022/03/31/fit-for-purpose-social-protection-targeting-key-to-supporting-those-in-need}
+\bibitem{fellegi1969} I. P. Fellegi and A. B. Sunter, ``A theory for record linkage,'' \textit{J. Amer. Statist. Assoc.}, vol. 64, no. 328, pp. 1183--1210, 1969.
+\bibitem{elmagarmid2007} A. K. Elmagarmid, P. G. Ipeirotis, and V. S. Verykios, ``Duplicate record detection: A survey,'' \textit{IEEE Trans. Knowl. Data Eng.}, vol. 19, no. 1, pp. 1--16, 2007.
+\bibitem{liao2025} C. C. Liao, D. Liao, and S. S. Gadiraju, ``AgentMaster: A multi-agent conversational framework using A2A and MCP protocols for multimodal information retrieval and analysis,'' in \textit{Proc. EMNLP System Demonstrations}, 2025.
+\bibitem{hou2025} X. Hou, Y. Zhao, S. Wang, and H. Wang, ``Model Context Protocol (MCP): Landscape, security threats, and future research directions,'' arXiv:2503.23278, 2025.
+\bibitem{imda2026} Infocomm Media Development Authority, \textit{Model AI Governance Framework for Agentic AI}, ver. 1.0, 2026.
+\bibitem{hevner2004} A. R. Hevner, S. T. March, J. Park, and S. Ram, ``Design science in information systems research,'' \textit{MIS Quarterly}, vol. 28, no. 1, pp. 75--105, 2004.
+\bibitem{peffers2007} K. Peffers, T. Tuunanen, M. A. Rothenberger, and S. Chatterjee, ``A design science research methodology for information systems research,'' \textit{J. Manag. Inf. Syst.}, vol. 24, no. 3, pp. 45--77, 2007.
+\bibitem{inei2025} Instituto Nacional de Estadística e Informática, ``Encuesta Nacional de Hogares (ENAHO) 2025,'' Plataforma Nacional de Datos Abiertos, 2026.
+\bibitem{inei2025dic} Instituto Nacional de Estadística e Informática, \textit{Encuesta Nacional de Hogares 2025: Diccionario de datos}, Lima, Perú, 2026.
+\bibitem{langgraph} LangChain, ``LangGraph overview.'' [Online]. Available: \url{https://docs.langchain.com/oss/python/langgraph/overview}
+\bibitem{coady2004} D. Coady, M. Grosh, and J. Hoddinott, \textit{Targeting of Transfers in Developing Countries: Review of Lessons and Experience}. Washington, DC, USA: World Bank, 2004.
+\bibitem{grosh2022} M. Grosh, P. Leite, M. Wai-Poi, and E. Tesliuc, \textit{Revisiting Targeting in Social Assistance: A New Look at Old Dilemmas}. Washington, DC, USA: World Bank, 2022, doi: 10.1596/978-1-4648-1814-1.
+\bibitem{inei2026pobreza} Instituto Nacional de Estadística e Informática, ``Perú: Evolución de la pobreza monetaria 2016--2025. Informe técnico,'' Lima, Perú, may. 2026.
+\bibitem{delvalle2009} M. del Valle and A. Alfageme, ``Análisis de focalización de la política social,'' Banco Central de Reserva del Perú, Doc. de Trabajo DT 2009-12, 2009.
+\bibitem{vasquez2012} E. Vásquez Huamán, ``El Perú de los pobres no visibles para el Estado: la inclusión social pendiente a julio del 2012,'' Centro de Investigación de la Universidad del Pacífico, Doc. de Discusión DD/12/04, 2012.
+\bibitem{stampini2023} M. Stampini, N. Medellín, and P. Ibarrarán, ``Cash transfers, poverty, and inequality in Latin America and the Caribbean,'' International Inequalities Institute, LSE, III Working Paper 116, 2023, doi: 10.21953/lse.8lv8ze9fpudt.
+\bibitem{cgr2025sinafo} Contraloría General de la República, ``Informe Consolidado N.$^{\circ}$ 004-2025-CG/SOCC-IC sobre los integrantes del Sistema Nacional de Focalización (Sinafo),'' Lima, Perú, dic. 2025.
+\bibitem{cgr2024pvl} Contraloría General de la República, ``Informe anual del Programa del Vaso de Leche, período 2023,'' Informe Consolidado N.$^{\circ}$ 003-2024-CG/SOCC-IC, Lima, Perú, 2024.
+\bibitem{dp2024pvl} Defensoría del Pueblo, ``Análisis y evaluación de la gestión y ejecución presupuestal del Programa de Vaso de Leche en los distritos de Lima Metropolitana,'' Doc. Defensorial N.$^{\circ}$ 002-2024-DP/ADDS, Lima, Perú, 2024.
+\bibitem{mef2015p65} C. Sanabria, M. de los Á. Cárdenas, and B. Quiroga, ``Evaluación de diseño y ejecución de presupuesto de: Programa Nacional de Asistencia Solidaria Pensión 65,'' Ministerio de Economía y Finanzas, Lima, Perú, 2015.
+\end{thebibliography}
+
+\end{document}
