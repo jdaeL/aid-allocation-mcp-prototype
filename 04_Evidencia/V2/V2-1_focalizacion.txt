@@ -1,0 +1,399 @@
+﻿python -B analisis_focalizacion.py --zip ../03_Datos_publicos/enaho/2025/2025.zip --perfiles ../03_Datos_publicos/enaho/2025/perfiles_real.csv --out data/V2/focalizacion (desde codigo/, Python 3.11.9 local) | 2026-12-01 (America/Lima) | 6b624a0f15e253a0a6b808f16effedd1ca9248f2 + analisis_focalizacion.py nuevo | Piero Mejía (ejecutado con Claude Code)
+
+Objetivo: comparar la focalización del baremo del prototipo con la distribución real de programas registrada en la ENAHO 2025, usando la pobreza monetaria oficial (POBREZA de la Sumaria) como referencia de necesidad.
+Entradas: 2025.zip (371326893 bytes, el mismo de I1-1) y perfiles_real.csv (2359961 bytes, de Drive). El script lee el ZIP sin extraerlo y solo escribe agregados ponderados con FACTOR07; no se imprimió ningún registro de hogar.
+Variables verificadas en el diccionario ENAHO 2025: POBREZA, LINEA y FACTOR07 (p. 375); P701 y P710 por opción (pp. 77-80); P204 y P208A (edad) en el módulo 200.
+Comparación a igual cobertura: el modelo elige los hogares de mayor puntaje hasta igualar la cobertura ponderada del programa, dentro del mismo universo. Para Pensión 65 y Juntos se repite dentro de su población demográfica (algún miembro de 65 años o más; algún menor de 19 años).
+
+Salida completa (código 0):
+{
+  "resumen": {
+    "hogares_sumaria": 33702,
+    "hogares_en_marco": 33652,
+    "marco_por_banda": {
+      "no_elegible": 27599,
+      "limite": 2169,
+      "elegible": 3884
+    },
+    "ingresos_no_positivos_en_marco": 0,
+    "aprobados_por_baremo_muestral": 4943,
+    "pobreza_sin_dato_en_marco": 0,
+    "columnas_sumaria_verificadas": true,
+    "coincide_con_perfiles_real": {
+      "hogares": true,
+      "marco": true
+    },
+    "hogares_expandidos_marco": 10688151,
+    "hogares_pobres_expandidos_marco": 2148461,
+    "personas_expandidas_marco": 34721557,
+    "tasas_de_pobreza_en_marco": {
+      "hogares_pobres": 0.201,
+      "hogares_pobres_extremos": 0.0349,
+      "personas_pobres": 0.2561,
+      "personas_pobres_extremas": 0.0463
+    }
+  },
+  "comparativa": {
+    "modelo_baremo": {
+      "n_muestral": 33652,
+      "hogares_expandidos": 10688151,
+      "hogares_asignados_expandidos": 1462477,
+      "hogares_pobres_alcanzados_expandidos": 923380,
+      "hogares_no_pobres_asignados_expandidos": 539097,
+      "cobertura": 0.1368,
+      "filtracion": 0.3686,
+      "subcobertura": 0.5702,
+      "pobres_alcanzados": 0.4298
+    },
+    "alimentaria": {
+      "real": {
+        "n_muestral": 31394,
+        "hogares_expandidos": 9266815,
+        "hogares_asignados_expandidos": 3113061,
+        "hogares_pobres_alcanzados_expandidos": 1010028,
+        "hogares_no_pobres_asignados_expandidos": 2103032,
+        "cobertura": 0.3359,
+        "filtracion": 0.6756,
+        "subcobertura": 0.4656,
+        "pobres_alcanzados": 0.5344
+      },
+      "modelo_misma_cobertura": {
+        "n_muestral": 31394,
+        "hogares_expandidos": 9266815,
+        "hogares_asignados_expandidos": 3113140,
+        "hogares_pobres_alcanzados_expandidos": 1454703,
+        "hogares_no_pobres_asignados_expandidos": 1658437,
+        "cobertura": 0.3359,
+        "filtracion": 0.5327,
+        "subcobertura": 0.2303,
+        "pobres_alcanzados": 0.7697
+      },
+      "sin_dato_de_participacion": 2258
+    },
+    "vaso_de_leche": {
+      "real": {
+        "n_muestral": 31394,
+        "hogares_expandidos": 9266815,
+        "hogares_asignados_expandidos": 985679,
+        "hogares_pobres_alcanzados_expandidos": 400627,
+        "hogares_no_pobres_asignados_expandidos": 585051,
+        "cobertura": 0.1064,
+        "filtracion": 0.5936,
+        "subcobertura": 0.788,
+        "pobres_alcanzados": 0.212
+      },
+      "modelo_misma_cobertura": {
+        "n_muestral": 31394,
+        "hogares_expandidos": 9266815,
+        "hogares_asignados_expandidos": 985841,
+        "hogares_pobres_alcanzados_expandidos": 645183,
+        "hogares_no_pobres_asignados_expandidos": 340658,
+        "cobertura": 0.1064,
+        "filtracion": 0.3456,
+        "subcobertura": 0.6586,
+        "pobres_alcanzados": 0.3414
+      },
+      "sin_dato_de_participacion": 2258
+    },
+    "comedor_popular": {
+      "real": {
+        "n_muestral": 31394,
+        "hogares_expandidos": 9266815,
+        "hogares_asignados_expandidos": 350363,
+        "hogares_pobres_alcanzados_expandidos": 89450,
+        "hogares_no_pobres_asignados_expandidos": 260913,
+        "cobertura": 0.0378,
+        "filtracion": 0.7447,
+        "subcobertura": 0.9527,
+        "pobres_alcanzados": 0.0473
+      },
+      "modelo_misma_cobertura": {
+        "n_muestral": 31394,
+        "hogares_expandidos": 9266815,
+        "hogares_asignados_expandidos": 351454,
+        "hogares_pobres_alcanzados_expandidos": 264030,
+        "hogares_no_pobres_asignados_expandidos": 87424,
+        "cobertura": 0.0379,
+        "filtracion": 0.2487,
+        "subcobertura": 0.8603,
+        "pobres_alcanzados": 0.1397
+      },
+      "sin_dato_de_participacion": 2258
+    },
+    "wasi_mikuna": {
+      "real": {
+        "n_muestral": 31394,
+        "hogares_expandidos": 9266815,
+        "hogares_asignados_expandidos": 2411820,
+        "hogares_pobres_alcanzados_expandidos": 813240,
+        "hogares_no_pobres_asignados_expandidos": 1598580,
+        "cobertura": 0.2603,
+        "filtracion": 0.6628,
+        "subcobertura": 0.5697,
+        "pobres_alcanzados": 0.4303
+      },
+      "modelo_misma_cobertura": {
+        "n_muestral": 31394,
+        "hogares_expandidos": 9266815,
+        "hogares_asignados_expandidos": 2411958,
+        "hogares_pobres_alcanzados_expandidos": 1271992,
+        "hogares_no_pobres_asignados_expandidos": 1139967,
+        "cobertura": 0.2603,
+        "filtracion": 0.4726,
+        "subcobertura": 0.327,
+        "pobres_alcanzados": 0.673
+      },
+      "sin_dato_de_participacion": 2258
+    },
+    "cuna_mas_alimentaria": {
+      "real": {
+        "n_muestral": 31394,
+        "hogares_expandidos": 9266815,
+        "hogares_asignados_expandidos": 26727,
+        "hogares_pobres_alcanzados_expandidos": 6385,
+        "hogares_no_pobres_asignados_expandidos": 20342,
+        "cobertura": 0.0029,
+        "filtracion": 0.7611,
+        "subcobertura": 0.9966,
+        "pobres_alcanzados": 0.0034
+      },
+      "modelo_misma_cobertura": {
+        "n_muestral": 31394,
+        "hogares_expandidos": 9266815,
+        "hogares_asignados_expandidos": 26765,
+        "hogares_pobres_alcanzados_expandidos": 24640,
+        "hogares_no_pobres_asignados_expandidos": 2125,
+        "cobertura": 0.0029,
+        "filtracion": 0.0794,
+        "subcobertura": 0.987,
+        "pobres_alcanzados": 0.013
+      },
+      "sin_dato_de_participacion": 2258
+    },
+    "canasta_municipal": {
+      "real": {
+        "n_muestral": 31394,
+        "hogares_expandidos": 9266815,
+        "hogares_asignados_expandidos": 35831,
+        "hogares_pobres_alcanzados_expandidos": 8900,
+        "hogares_no_pobres_asignados_expandidos": 26930,
+        "cobertura": 0.0039,
+        "filtracion": 0.7516,
+        "subcobertura": 0.9953,
+        "pobres_alcanzados": 0.0047
+      },
+      "modelo_misma_cobertura": {
+        "n_muestral": 31394,
+        "hogares_expandidos": 9266815,
+        "hogares_asignados_expandidos": 35942,
+        "hogares_pobres_alcanzados_expandidos": 31356,
+        "hogares_no_pobres_asignados_expandidos": 4586,
+        "cobertura": 0.0039,
+        "filtracion": 0.1276,
+        "subcobertura": 0.9834,
+        "pobres_alcanzados": 0.0166
+      },
+      "sin_dato_de_participacion": 2258
+    },
+    "juntos": {
+      "real": {
+        "n_muestral": 31384,
+        "hogares_expandidos": 9264490,
+        "hogares_asignados_expandidos": 1146359,
+        "hogares_pobres_alcanzados_expandidos": 458829,
+        "hogares_no_pobres_asignados_expandidos": 687530,
+        "cobertura": 0.1237,
+        "filtracion": 0.5998,
+        "subcobertura": 0.7571,
+        "pobres_alcanzados": 0.2429
+      },
+      "modelo_misma_cobertura": {
+        "n_muestral": 31384,
+        "hogares_expandidos": 9264490,
+        "hogares_asignados_expandidos": 1146561,
+        "hogares_pobres_alcanzados_expandidos": 733234,
+        "hogares_no_pobres_asignados_expandidos": 413327,
+        "cobertura": 0.1238,
+        "filtracion": 0.3605,
+        "subcobertura": 0.6118,
+        "pobres_alcanzados": 0.3882
+      },
+      "sin_dato_de_participacion": 2268
+    },
+    "pension_65": {
+      "real": {
+        "n_muestral": 31384,
+        "hogares_expandidos": 9264490,
+        "hogares_asignados_expandidos": 1019703,
+        "hogares_pobres_alcanzados_expandidos": 318300,
+        "hogares_no_pobres_asignados_expandidos": 701403,
+        "cobertura": 0.1101,
+        "filtracion": 0.6878,
+        "subcobertura": 0.8315,
+        "pobres_alcanzados": 0.1685
+      },
+      "modelo_misma_cobertura": {
+        "n_muestral": 31384,
+        "hogares_expandidos": 9264490,
+        "hogares_asignados_expandidos": 1019974,
+        "hogares_pobres_alcanzados_expandidos": 662767,
+        "hogares_no_pobres_asignados_expandidos": 357207,
+        "cobertura": 0.1101,
+        "filtracion": 0.3502,
+        "subcobertura": 0.6491,
+        "pobres_alcanzados": 0.3509
+      },
+      "sin_dato_de_participacion": 2268
+    },
+    "otro_programa": {
+      "real": {
+        "n_muestral": 31384,
+        "hogares_expandidos": 9264490,
+        "hogares_asignados_expandidos": 5201271,
+        "hogares_pobres_alcanzados_expandidos": 1401265,
+        "hogares_no_pobres_asignados_expandidos": 3800006,
+        "cobertura": 0.5614,
+        "filtracion": 0.7306,
+        "subcobertura": 0.2581,
+        "pobres_alcanzados": 0.7419
+      },
+      "modelo_misma_cobertura": {
+        "n_muestral": 31384,
+        "hogares_expandidos": 9264490,
+        "hogares_asignados_expandidos": 5201379,
+        "hogares_pobres_alcanzados_expandidos": 1730667,
+        "hogares_no_pobres_asignados_expandidos": 3470712,
+        "cobertura": 0.5614,
+        "filtracion": 0.6673,
+        "subcobertura": 0.0837,
+        "pobres_alcanzados": 0.9163
+      },
+      "sin_dato_de_participacion": 2268
+    },
+    "juntos_vs_extremos": {
+      "real": {
+        "n_muestral": 31384,
+        "hogares_expandidos": 9264490,
+        "hogares_asignados_expandidos": 1146359,
+        "hogares_pobres_alcanzados_expandidos": 116206,
+        "hogares_no_pobres_asignados_expandidos": 1030154,
+        "cobertura": 0.1237,
+        "filtracion": 0.8986,
+        "subcobertura": 0.6613,
+        "pobres_alcanzados": 0.3387
+      },
+      "modelo_baremo": {
+        "n_muestral": 31384,
+        "hogares_expandidos": 9264490,
+        "hogares_asignados_expandidos": 1364711,
+        "hogares_pobres_alcanzados_expandidos": 244404,
+        "hogares_no_pobres_asignados_expandidos": 1120307,
+        "cobertura": 0.1473,
+        "filtracion": 0.8209,
+        "subcobertura": 0.2877,
+        "pobres_alcanzados": 0.7123
+      }
+    },
+    "pension_65_vs_extremos": {
+      "real": {
+        "n_muestral": 31384,
+        "hogares_expandidos": 9264490,
+        "hogares_asignados_expandidos": 1019703,
+        "hogares_pobres_alcanzados_expandidos": 77423,
+        "hogares_no_pobres_asignados_expandidos": 942280,
+        "cobertura": 0.1101,
+        "filtracion": 0.9241,
+        "subcobertura": 0.7743,
+        "pobres_alcanzados": 0.2257
+      },
+      "modelo_baremo": {
+        "n_muestral": 31384,
+        "hogares_expandidos": 9264490,
+        "hogares_asignados_expandidos": 1364711,
+        "hogares_pobres_alcanzados_expandidos": 244404,
+        "hogares_no_pobres_asignados_expandidos": 1120307,
+        "cobertura": 0.1473,
+        "filtracion": 0.8209,
+        "subcobertura": 0.2877,
+        "pobres_alcanzados": 0.7123
+      }
+    },
+    "pension_65_en_con_mayor_65_vs_pobres": {
+      "real": {
+        "n_muestral": 10206,
+        "hogares_expandidos": 3006435,
+        "hogares_asignados_expandidos": 1019703,
+        "hogares_pobres_alcanzados_expandidos": 318300,
+        "hogares_no_pobres_asignados_expandidos": 701403,
+        "cobertura": 0.3392,
+        "filtracion": 0.6878,
+        "subcobertura": 0.4733,
+        "pobres_alcanzados": 0.5267
+      },
+      "modelo_misma_cobertura": {
+        "n_muestral": 10206,
+        "hogares_expandidos": 3006435,
+        "hogares_asignados_expandidos": 1020081,
+        "hogares_pobres_alcanzados_expandidos": 451656,
+        "hogares_no_pobres_asignados_expandidos": 568425,
+        "cobertura": 0.3393,
+        "filtracion": 0.5572,
+        "subcobertura": 0.2526,
+        "pobres_alcanzados": 0.7474
+      }
+    },
+    "pension_65_en_con_mayor_65_vs_extremos": {
+      "real": {
+        "n_muestral": 10206,
+        "hogares_expandidos": 3006435,
+        "hogares_asignados_expandidos": 1019703,
+        "hogares_pobres_alcanzados_expandidos": 77423,
+        "hogares_no_pobres_asignados_expandidos": 942280,
+        "cobertura": 0.3392,
+        "filtracion": 0.9241,
+        "subcobertura": 0.2934,
+        "pobres_alcanzados": 0.7066
+      },
+      "modelo_misma_cobertura": {
+        "n_muestral": 10206,
+        "hogares_expandidos": 3006435,
+        "hogares_asignados_expandidos": 1020081,
+        "hogares_pobres_alcanzados_expandidos": 95069,
+        "hogares_no_pobres_asignados_expandidos": 925012,
+        "cobertura": 0.3393,
+        "filtracion": 0.9068,
+        "subcobertura": 0.1324,
+        "pobres_alcanzados": 0.8676
+      }
+    },
+    "juntos_en_con_menor_19_vs_pobres": {
+      "real": {
+        "n_muestral": 16202,
+        "hogares_expandidos": 4817052,
+        "hogares_asignados_expandidos": 1039083,
+        "hogares_pobres_alcanzados_expandidos": 436906,
+        "hogares_no_pobres_asignados_expandidos": 602177,
+        "cobertura": 0.2157,
+        "filtracion": 0.5795,
+        "subcobertura": 0.6724,
+        "pobres_alcanzados": 0.3276
+      },
+      "modelo_misma_cobertura": {
+        "n_muestral": 16202,
+        "hogares_expandidos": 4817052,
+        "hogares_asignados_expandidos": 1039267,
+        "hogares_pobres_alcanzados_expandidos": 686902,
+        "hogares_no_pobres_asignados_expandidos": 352365,
+        "cobertura": 0.2157,
+        "filtracion": 0.3391,
+        "subcobertura": 0.4849,
+        "pobres_alcanzados": 0.5151
+      }
+    }
+  },
+  "notas": [
+    "Estimaciones puntuales ponderadas por FACTOR07 (hogares) sin corrección por diseño muestral.",
+    "Pobreza: variable POBREZA de la Sumaria (INEI), medida con gasto; el baremo usa ingreso.",
+    "P701 cubre 3 meses y P710 3 años; Wasi Mikuna no se asigna por pobreza del hogar."
+  ]
+}
